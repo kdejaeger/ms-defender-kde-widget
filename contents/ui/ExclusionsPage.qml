@@ -250,7 +250,7 @@ Item {
                 placeholderText: i18n("Filter %1 exclusions…", page.countOf("all"))
                 color: page.t.text
                 font.pixelSize: 12
-                leftPadding: 9
+                            leftPadding: 12
                 onTextChanged: page.searchText = text
                 background: Rectangle {
                     color: "#131313"
@@ -452,7 +452,7 @@ Item {
 
                         QQC2.ComboBox {
                             id: kindBox
-                            leftPadding: 10
+                            leftPadding: 12
                             Layout.preferredWidth: 110
                             implicitHeight: 26
                             font.pixelSize: 12
@@ -510,7 +510,7 @@ Item {
 
                         QQC2.ComboBox {
                             id: scopeBox
-                            leftPadding: 10
+                            leftPadding: 12
                             Layout.preferredWidth: 150
                             implicitHeight: 26
                             font.pixelSize: 12

@@ -277,7 +277,7 @@ Flickable {
 
             QQC2.ComboBox {
                 id: quickBox
-                leftPadding: 10
+                leftPadding: 12
                 implicitHeight: 28
                 implicitWidth: 170
                 font.pixelSize: 12
@@ -329,7 +329,7 @@ Flickable {
 
             QQC2.ComboBox {
                 id: dayBox
-                leftPadding: 10
+                leftPadding: 12
                 implicitHeight: 28
                 implicitWidth: 130
                 font.pixelSize: 12

@@ -53,8 +53,8 @@ Kirigami.FormLayout {
         }
 
         QQC2.ComboBox {
-            leftPadding: 10
             id: scopeCombo
+            leftPadding: 12
             Kirigami.FormData.label: i18n("Default exclusion scope:")
             model: [i18n("Antivirus only"), i18n("Everything (incl. EDR)")]
             currentIndex: page.cfg_defaultScope === "global" ? 1 : 0
@@ -85,9 +85,4 @@ Kirigami.FormLayout {
             id: badgeCheck
             text: i18n("Show a count badge on the panel icon")
         }
-    }
-
-    Item {
-        Layout.fillHeight: true
-    }
 }
