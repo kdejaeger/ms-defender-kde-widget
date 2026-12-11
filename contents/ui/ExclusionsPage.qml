@@ -21,56 +21,95 @@ Item {
 
     function buildModel() {
         if (page.app.exclusions === null) {
-            page.model = []
-            return
+            page.model = [];
+            return;
         }
-        var wanted = ["folder", "file", "process", "extension"]
-        var groups = { folder: [], file: [], process: [], extension: [] }
+        var wanted = ["folder", "file", "process", "extension"];
+        var groups = {
+            folder: [],
+            file: [],
+            process: [],
+            extension: []
+        };
         for (var i = 0; i < page.app.exclusions.length; i++) {
-            var item = page.app.exclusions[i]
-            if (page.kindFilter !== "all" && item.kind !== page.kindFilter) continue
-            if (page.searchText !== "" && item.path.toLowerCase().indexOf(page.searchText.toLowerCase()) === -1) continue
-            if (!groups[item.kind]) groups[item.kind] = []
-            groups[item.kind].push(item)
+            var item = page.app.exclusions[i];
+            if (page.kindFilter !== "all" && item.kind !== page.kindFilter)
+                continue;
+            if (page.searchText !== "" && item.path.toLowerCase().indexOf(page.searchText.toLowerCase()) === -1)
+                continue;
+            if (!groups[item.kind])
+                groups[item.kind] = [];
+            groups[item.kind].push(item);
         }
 
-        var rows = []
+        var rows = [];
         var labels = {
             folder: i18n("Folders"),
             file: i18n("Files"),
             process: i18n("Processes"),
             extension: i18n("File extensions")
-        }
+        };
         for (var k = 0; k < wanted.length; k++) {
-            var kind = wanted[k]
-            var list = groups[kind] || []
-            if (list.length === 0) continue
-            list.sort(function (a, b) { return a.path.localeCompare(b.path) })
-            rows.push({ header: true, label: labels[kind] + " (" + list.length + ")" })
-            for (var j = 0; j < list.length; j++) rows.push({ header: false, item: list[j] })
+            var kind = wanted[k];
+            var list = groups[kind] || [];
+            if (list.length === 0)
+                continue;
+            list.sort(function (a, b) {
+                return a.path.localeCompare(b.path);
+            });
+            rows.push({
+                header: true,
+                label: labels[kind] + " (" + list.length + ")"
+            });
+            for (var j = 0; j < list.length; j++)
+                rows.push({
+                    header: false,
+                    item: list[j]
+                });
         }
-        page.model = rows
+        page.model = rows;
     }
 
     Component.onCompleted: {
-        page.addScope = page.app.defaultScope
-        page.buildModel()
+        page.addScope = page.app.defaultScope;
+        page.buildModel();
     }
 
     Connections {
         target: page.app
-        function onExclusionsChanged() { page.buildModel() }
+        function onExclusionsChanged() {
+            page.buildModel();
+        }
     }
 
     onKindFilterChanged: buildModel()
     onSearchTextChanged: buildModel()
 
+    // Defender's scope values are epp (antivirus only) and global (also hides
+    // the path from EDR). Nobody outside a SOC knows "epp".
+    function scopeLabel(scope) {
+        var parts = String(scope).split(",");
+        var out = [];
+        for (var i = 0; i < parts.length; i++) {
+            var v = parts[i].trim();
+            if (v === "epp")
+                out.push(i18n("antivirus"));
+            else if (v === "global")
+                out.push(i18n("everything"));
+            else if (v !== "")
+                out.push(v);
+        }
+        return out.join(" + ");
+    }
+
     function countOf(kind) {
-        if (page.app.exclusions === null) return 0
-        var n = 0
+        if (page.app.exclusions === null)
+            return 0;
+        var n = 0;
         for (var i = 0; i < page.app.exclusions.length; i++)
-            if (kind === "all" || page.app.exclusions[i].kind === kind) n++
-        return n
+            if (kind === "all" || page.app.exclusions[i].kind === kind)
+                n++;
+        return n;
     }
 
     ColumnLayout {
@@ -109,13 +148,15 @@ Item {
                     text: String(page.countOf("all"))
                 }
 
-                Item { Layout.fillWidth: true }
+                Item {
+                    Layout.fillWidth: true
+                }
             }
 
             Text {
                 Layout.topMargin: 4
                 Layout.fillWidth: true
-                text: i18n("Paths Defender never scans. An exclusion removes the item from antivirus, behaviour monitoring and, with the global scope, from EDR too.")
+                text: i18n("Paths Defender never scans. An exclusion can stop at antivirus and behaviour monitoring, or also hide the path from EDR.")
                 color: page.t.dim
                 font.pixelSize: 12
                 wrapMode: Text.Wrap
@@ -135,9 +176,7 @@ Item {
                     x: 9
                     y: 8
                     width: parent.width - 18
-                    text: page.app.managedProfile
-                          ? i18n("A central policy file exists (mdatp_managed.json). Managed exclusions are read-only here and can only be removed in the portal.")
-                          : i18n("No central policy file on this device, so every exclusion below is local and yours to change.")
+                    text: page.app.managedProfile ? i18n("A central policy file exists (mdatp_managed.json). Managed exclusions are read-only here and can only be removed in the portal.") : i18n("No central policy file on this device, so every exclusion below is local and yours to change.")
                     color: "#c4bb9a"
                     font.pixelSize: 11
                     wrapMode: Text.Wrap
@@ -153,13 +192,14 @@ Item {
             visible: page.app.exclusions === null
             spacing: 8
 
-            Item { Layout.fillHeight: true }
+            Item {
+                Layout.fillHeight: true
+            }
 
             Text {
                 Layout.fillWidth: true
                 horizontalAlignment: Text.AlignHCenter
-                text: page.app.exclusionsError !== "" ? page.app.exclusionsError
-                                                      : i18n("Reading the exclusion list needs administrator rights.")
+                text: page.app.exclusionsError !== "" ? page.app.exclusionsError : i18n("Reading the exclusion list needs administrator rights.")
                 color: page.app.exclusionsError !== "" ? page.t.amber : page.t.dim
                 font.pixelSize: 12
                 wrapMode: Text.Wrap
@@ -188,7 +228,9 @@ Item {
                 }
             }
 
-            Item { Layout.fillHeight: true }
+            Item {
+                Layout.fillHeight: true
+            }
         }
 
         // ── list ─────────────────────────────────────────────────────────
@@ -227,11 +269,26 @@ Item {
 
                 Repeater {
                     model: [
-                        { id: "all", label: i18n("All") },
-                        { id: "folder", label: i18n("Folders") },
-                        { id: "file", label: i18n("Files") },
-                        { id: "process", label: i18n("Processes") },
-                        { id: "extension", label: i18n("Extensions") }
+                        {
+                            id: "all",
+                            label: i18n("All")
+                        },
+                        {
+                            id: "folder",
+                            label: i18n("Folders")
+                        },
+                        {
+                            id: "file",
+                            label: i18n("Files")
+                        },
+                        {
+                            id: "process",
+                            label: i18n("Processes")
+                        },
+                        {
+                            id: "extension",
+                            label: i18n("Extensions")
+                        }
                     ]
 
                     Rectangle {
@@ -258,7 +315,20 @@ Item {
                     }
                 }
 
-                Item { Layout.fillWidth: true }
+                Item {
+                    Layout.fillWidth: true
+                }
+            }
+
+            Text {
+                Layout.leftMargin: 17
+                Layout.rightMargin: 17
+                Layout.topMargin: 5
+                Layout.fillWidth: true
+                text: i18n("antivirus: scans and behaviour monitoring skip the path, EDR still reports on it.   everything: EDR stops seeing it too.")
+                color: page.t.dimmer
+                font.pixelSize: 11
+                wrapMode: Text.Wrap
             }
 
             ListView {
@@ -272,7 +342,7 @@ Item {
                 rightMargin: 16
                 model: page.model
                 boundsBehavior: Flickable.StopAtBounds
-                QQC2.ScrollBar.vertical: QQC2.ScrollBar { }
+                QQC2.ScrollBar.vertical: QQC2.ScrollBar {}
 
                 delegate: Item {
                     id: cell
@@ -308,7 +378,7 @@ Item {
                         Chip {
                             t: page.t
                             visible: !modelData.header && modelData.item.scope !== ""
-                            text: modelData.header ? "" : modelData.item.scope
+                            text: modelData.header ? "" : page.scopeLabel(modelData.item.scope)
                         }
 
                         // Without a central policy file every entry came from
@@ -348,8 +418,7 @@ Item {
                     width: parent.width - 40
                     horizontalAlignment: Text.AlignHCenter
                     visible: page.model.length === 0
-                    text: page.searchText !== "" ? i18n("No exclusion matches this filter.")
-                                                : i18n("No exclusions. Defender scans everything.")
+                    text: page.searchText !== "" ? i18n("No exclusion matches this filter.") : i18n("No exclusions. Defender scans everything.")
                     color: page.t.dimmer
                     font.pixelSize: 11
                     wrapMode: Text.Wrap
@@ -388,10 +457,22 @@ Item {
                             textRole: "label"
                             valueRole: "id"
                             model: [
-                                { id: "folder", label: i18n("Folder") },
-                                { id: "file", label: i18n("File") },
-                                { id: "process", label: i18n("Process") },
-                                { id: "extension", label: i18n("Extension") }
+                                {
+                                    id: "folder",
+                                    label: i18n("Folder")
+                                },
+                                {
+                                    id: "file",
+                                    label: i18n("File")
+                                },
+                                {
+                                    id: "process",
+                                    label: i18n("Process")
+                                },
+                                {
+                                    id: "extension",
+                                    label: i18n("Extension")
+                                }
                             ]
                             onActivated: page.addKind = currentValue
                         }
@@ -402,9 +483,7 @@ Item {
                             implicitHeight: 26
                             font.pixelSize: 12
                             color: page.t.text
-                            placeholderText: page.addKind === "extension" ? i18n(".hprof")
-                                             : page.addKind === "process" ? i18n("/usr/bin/java")
-                                             : i18n("/home/you/.m2")
+                            placeholderText: page.addKind === "extension" ? i18n(".hprof") : page.addKind === "process" ? i18n("/usr/bin/java") : i18n("/home/you/.m2")
                             onTextChanged: page.addValue = text
                             background: Rectangle {
                                 color: "#101010"
@@ -436,8 +515,14 @@ Item {
                             textRole: "label"
                             valueRole: "id"
                             model: [
-                                { id: "epp", label: i18n("Antivirus only (epp)") },
-                                { id: "global", label: i18n("Global (mutes EDR)") }
+                                {
+                                    id: "epp",
+                                    label: i18n("Antivirus only")
+                                },
+                                {
+                                    id: "global",
+                                    label: i18n("Everything (incl. EDR)")
+                                }
                             ]
                             Component.onCompleted: currentIndex = page.addScope === "global" ? 1 : 0
                             onActivated: page.addScope = currentValue
@@ -445,9 +530,7 @@ Item {
 
                         Text {
                             Layout.fillWidth: true
-                            text: page.addScope === "global"
-                                  ? i18n("Global exclusions hide the path from EDR completely.")
-                                  : i18n("Antivirus and behaviour monitoring skip it; EDR still sees it.")
+                            text: page.addScope === "global" ? i18n("Global exclusions hide the path from EDR completely.") : i18n("Antivirus and behaviour monitoring skip it; EDR still sees it.")
                             color: page.t.dimmer
                             font.pixelSize: 11
                             wrapMode: Text.Wrap
@@ -460,11 +543,10 @@ Item {
                             text: i18n("Add")
                             enabled: page.addValue.trim() !== ""
                             onClicked: {
-                                page.app.addExclusion(page.addKind, page.addValue.trim(),
-                                                      page.addKind === "extension" ? "epp" : page.addScope)
-                                page.addValue = ""
-                                valueField.text = ""
-                                page.showAdd = false
+                                page.app.addExclusion(page.addKind, page.addValue.trim(), page.addKind === "extension" ? "epp" : page.addScope);
+                                page.addValue = "";
+                                valueField.text = "";
+                                page.showAdd = false;
                             }
                         }
 
@@ -500,7 +582,9 @@ Item {
 
                 Text {
                     Layout.fillWidth: true
-                    text: i18n("%1 of %2 shown", page.model.filter(function (r) { return !r.header }).length, page.countOf("all"))
+                    text: i18n("%1 of %2 shown", page.model.filter(function (r) {
+                        return !r.header;
+                    }).length, page.countOf("all"))
                     color: "#6f6f6f"
                     font.pixelSize: 11
                 }
@@ -522,9 +606,9 @@ Item {
         title: i18n("Exclude a folder")
         currentFolder: "file://" + page.app.homeDir
         onAccepted: {
-            page.addValue = selectedFolder.toString().replace(/^file:\/\//, "")
-            valueField.text = page.addValue
-            page.showAdd = true
+            page.addValue = selectedFolder.toString().replace(/^file:\/\//, "");
+            valueField.text = page.addValue;
+            page.showAdd = true;
         }
     }
 
@@ -534,9 +618,9 @@ Item {
         fileMode: FileDialog.OpenFile
         currentFolder: "file://" + page.app.homeDir
         onAccepted: {
-            page.addValue = selectedFile.toString().replace(/^file:\/\//, "")
-            valueField.text = page.addValue
-            page.showAdd = true
+            page.addValue = selectedFile.toString().replace(/^file:\/\//, "");
+            valueField.text = page.addValue;
+            page.showAdd = true;
         }
     }
 }
