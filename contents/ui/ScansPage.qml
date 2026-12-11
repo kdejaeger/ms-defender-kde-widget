@@ -126,7 +126,22 @@ Flickable {
     }
 
     readonly property bool valid: page.draftMinutes >= 0
-    readonly property bool dirty: Object.keys(page.plan).length > 0
+
+    // Count what actually differs from Defender, not how many groups the plan
+    // has, so three toggles read as three changes.
+    readonly property int changeCount: {
+        var n = 0
+        if (page.draftEnabled !== page.featureOn) n++
+        if (page.draftQuick !== Math.max(0, Math.min(24, page.quickHours))) n++
+        if (page.draftMinutes >= 0 && (page.draftDay !== page.weeklyDay || page.draftMinutes !== page.weeklyMinutes)) n++
+        for (var i = 0; i < page.flagDefs.length; i++) {
+            var key = page.flagDefs[i].key
+            if (Boolean(page.draftFlags[key]) !== page.persistedFlag(key)) n++
+        }
+        return n
+    }
+
+    readonly property bool dirty: page.changeCount > 0
 
     function apply() {
         if (!page.valid) {
@@ -374,7 +389,11 @@ Flickable {
                 QQC2.Switch {
                     checked: Boolean(page.draftFlags[modelData.key])
                     onToggled: {
-                        var flags = page.draftFlags
+                        if (checked === Boolean(page.draftFlags[modelData.key])) return
+                        // Replacing the object is what re-runs the bindings that
+                        // read it; mutating it in place would not notify.
+                        var flags = {}
+                        for (var key in page.draftFlags) flags[key] = page.draftFlags[key]
                         flags[modelData.key] = checked
                         page.draftFlags = flags
                         page.edited = true
@@ -403,7 +422,7 @@ Flickable {
                 Text {
                     Layout.fillWidth: true
                     text: page.dirty
-                          ? i18np("1 change ready", "%1 changes ready", Object.keys(page.plan).length)
+                          ? i18np("1 change ready", "%1 changes ready", page.changeCount)
                           : i18n("Nothing changed")
                     color: page.dirty ? page.t.text : page.t.dimmer
                     font.pixelSize: 11
