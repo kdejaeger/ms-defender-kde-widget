@@ -16,9 +16,10 @@ the Windows Security layout — dark, left rail, status tiles.
 |---|---|
 | **Overview** | Status hero, four state tiles (real-time protection, security intelligence, last scan, quarantine), quick actions, the last three events |
 | **Activity** | Protection history grouped by day, search, type filters, 24 h / 7 d / 30 d / all-time range, CSV or JSON export |
+| **Scans** | Scheduled scans: on/off, quick-scan interval, weekly day and time, and the four behaviour switches — edited as a draft and written in one privileged batch |
 | **Quarantine** | Every detected item with type, detection time and threat id; delete, restore to a folder, allow a threat; allowed-threat list |
 | **Exclusions** | The full exclusion list grouped and filtered, scope and origin chips, add and remove local exclusions, warning about global scope |
-| **Config** | Every effective setting with its value and origin (local, portal or default), live toggles for real-time protection and scheduled scans |
+| **Config** | Every effective setting with its value and origin (local, portal or default), and a live toggle for real-time protection |
 
 The panel icon is a status-coloured shield with a quarantine count badge:
 green protected, amber attention, red threats, grey stopped.

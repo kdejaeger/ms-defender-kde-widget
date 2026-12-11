@@ -90,6 +90,15 @@ Item {
                 NavItem {
                     width: rail.width - 6
                     t: popup.t
+                    label: i18n("Scans")
+                    icon: "media-playback-start"
+                    active: popup.app.currentPage === "scans"
+                    onClicked: popup.app.setPage("scans")
+                }
+
+                NavItem {
+                    width: rail.width - 6
+                    t: popup.t
                     label: i18n("Quarantine")
                     icon: "package-x-generic"
                     active: popup.app.currentPage === "quarantine"
@@ -127,8 +136,7 @@ Item {
 
                 Text {
                     width: parent.width
-                    text: popup.app.managedBy !== "" ? i18n("Managed by %1", popup.app.managedBy)
-                                                     : i18n("Not onboarded")
+                    text: popup.app.managedBy !== "" ? i18n("Managed by %1", popup.app.managedBy) : i18n("Not onboarded")
                     color: "#9c9c9c"
                     font.pixelSize: 11
                     font.weight: Font.DemiBold
@@ -165,38 +173,75 @@ Item {
             Layout.minimumWidth: 0
             currentIndex: {
                 switch (popup.app.currentPage) {
-                case "activity": return 1
-                case "quarantine": return 2
-                case "exclusions": return 3
-                case "config": return 4
-                default: return 0
+                case "activity":
+                    return 1;
+                case "scans":
+                    return 2;
+                case "quarantine":
+                    return 3;
+                case "exclusions":
+                    return 4;
+                case "config":
+                    return 5;
+                default:
+                    return 0;
                 }
             }
 
             Item {
                 Layout.fillWidth: true
                 Layout.fillHeight: true
-                OverviewPage { anchors.fill: parent; app: popup.app; t: popup.t }
+                OverviewPage {
+                    anchors.fill: parent
+                    app: popup.app
+                    t: popup.t
+                }
             }
             Item {
                 Layout.fillWidth: true
                 Layout.fillHeight: true
-                ActivityPage { anchors.fill: parent; app: popup.app; t: popup.t }
+                ActivityPage {
+                    anchors.fill: parent
+                    app: popup.app
+                    t: popup.t
+                }
             }
             Item {
                 Layout.fillWidth: true
                 Layout.fillHeight: true
-                QuarantinePage { anchors.fill: parent; app: popup.app; t: popup.t }
+                ScansPage {
+                    anchors.fill: parent
+                    app: popup.app
+                    t: popup.t
+                }
+            }
+
+            Item {
+                Layout.fillWidth: true
+                Layout.fillHeight: true
+                QuarantinePage {
+                    anchors.fill: parent
+                    app: popup.app
+                    t: popup.t
+                }
             }
             Item {
                 Layout.fillWidth: true
                 Layout.fillHeight: true
-                ExclusionsPage { anchors.fill: parent; app: popup.app; t: popup.t }
+                ExclusionsPage {
+                    anchors.fill: parent
+                    app: popup.app
+                    t: popup.t
+                }
             }
             Item {
                 Layout.fillWidth: true
                 Layout.fillHeight: true
-                ConfigPage { anchors.fill: parent; app: popup.app; t: popup.t }
+                ConfigPage {
+                    anchors.fill: parent
+                    app: popup.app
+                    t: popup.t
+                }
             }
         }
     }
@@ -213,8 +258,7 @@ Item {
         height: 24
         radius: 4
         z: 6
-        color: popup.app.pinned ? popup.t.selected
-             : (pinHover.hovered ? popup.t.hover : "transparent")
+        color: popup.app.pinned ? popup.t.selected : (pinHover.hovered ? popup.t.hover : "transparent")
 
         Kirigami.Icon {
             anchors.centerIn: parent
@@ -224,7 +268,9 @@ Item {
             opacity: popup.app.pinned ? 1 : 0.55
         }
 
-        HoverHandler { id: pinHover }
+        HoverHandler {
+            id: pinHover
+        }
 
         MouseArea {
             anchors.fill: parent

@@ -15,111 +15,229 @@ Flickable {
     contentHeight: content.implicitHeight + 24
     boundsBehavior: Flickable.StopAtBounds
 
-    QQC2.ScrollBar.vertical: QQC2.ScrollBar { }
+    QQC2.ScrollBar.vertical: QQC2.ScrollBar {}
 
     function deepVal(section, key) {
-        var d = page.app.deep
-        if (!d || !d[section]) return undefined
-        return d[section][key]
+        var d = page.app.deep;
+        if (!d || !d[section])
+            return undefined;
+        return d[section][key];
     }
 
     function deepBox(section, key, fallback) {
-        var value = page.deepVal(section, key)
-        if (value === undefined || value === null) return fallback
-        if (typeof value === "object" && value.hasOwnProperty("value")) return value.value
-        return value
+        var value = page.deepVal(section, key);
+        if (value === undefined || value === null)
+            return fallback;
+        if (typeof value === "object" && value.hasOwnProperty("value"))
+            return value.value;
+        return value;
     }
 
     function tagText() {
-        var tags = page.app.hv("edrDeviceTags", null)
-        if (!tags || !tags.length) return "—"
-        var out = []
-        for (var i = 0; i < tags.length; i++) out.push(tags[i].key + " = " + tags[i].value)
-        return out.join(", ")
+        var tags = page.app.hv("edrDeviceTags", null);
+        if (!tags || !tags.length)
+            return "—";
+        var out = [];
+        for (var i = 0; i < tags.length; i++)
+            out.push(tags[i].key + " = " + tags[i].value);
+        return out.join(", ");
     }
 
     function onOff(value, on, off) {
-        if (typeof value === "boolean") return value ? on : off
-        return String(value)
+        if (typeof value === "boolean")
+            return value ? on : off;
+        return String(value);
     }
 
     readonly property var sections: {
         // Touch the two data properties so the binding re-evaluates when either
         // the fast poll or the deep read lands.
-        var h = page.app.health || {}
-        var d = page.app.deep || {}
+        var h = page.app.health || {};
+        var d = page.app.deep || {};
 
         var protection = [
-            { key: i18n("Enforcement level"), value: String(page.app.hv("antivirusEnforcementLevel", "")),
-              origin: page.app.hManaged("antivirusEnforcementLevel") ? "portal" : "local" },
-            { key: i18n("Passive mode"), value: page.onOff(page.app.hv("passiveModeEnabled", false), i18n("on"), i18n("off")),
-              origin: page.app.hManaged("passiveModeEnabled") ? "portal" : "local" },
-            { key: i18n("Behaviour monitoring"), value: String(page.app.hv("behaviorMonitoring", "")),
-              origin: page.app.hManaged("behaviorMonitoring") ? "portal" : "local" },
-            { key: i18n("Memory scan"), value: String(page.deepBox("advanced_settings", "memoryScan", "—")),
-              origin: "local" },
-            { key: i18n("Tamper protection"), value: String(page.app.hv("tamperProtectionEnforcementLevel", "—")),
-              origin: page.app.hManaged("tamperProtectionEnforcementLevel") ? "portal" : "local" },
-            { key: i18n("Network protection"), value: String(page.app.hv("networkProtectionEnforcementLevel", "—")),
-              origin: page.app.hManaged("networkProtectionEnforcementLevel") ? "portal" : "local" },
-            { key: i18n("On-demand threads"), value: String(page.deepBox("antivirus", "maximumOnDemandScanThreads", "—")),
-              origin: "local" },
-            { key: i18n("Scan archives"), value: page.onOff(page.deepBox("antivirus", "scanArchives", "—"), i18n("on"), i18n("off")),
-              origin: "local" },
-            { key: i18n("Scan when idle"), value: page.onOff(page.deepBox("scheduled_scan", "runScanWhenIdle", "—"), i18n("on"), i18n("off")),
-              origin: "local" }
-        ]
+            {
+                key: i18n("Enforcement level"),
+                value: String(page.app.hv("antivirusEnforcementLevel", "")),
+                origin: page.app.hManaged("antivirusEnforcementLevel") ? "portal" : "local"
+            },
+            {
+                key: i18n("Passive mode"),
+                value: page.onOff(page.app.hv("passiveModeEnabled", false), i18n("on"), i18n("off")),
+                origin: page.app.hManaged("passiveModeEnabled") ? "portal" : "local"
+            },
+            {
+                key: i18n("Behaviour monitoring"),
+                value: String(page.app.hv("behaviorMonitoring", "")),
+                origin: page.app.hManaged("behaviorMonitoring") ? "portal" : "local"
+            },
+            {
+                key: i18n("Memory scan"),
+                value: String(page.deepBox("advanced_settings", "memoryScan", "—")),
+                origin: "local"
+            },
+            {
+                key: i18n("Tamper protection"),
+                value: String(page.app.hv("tamperProtectionEnforcementLevel", "—")),
+                origin: page.app.hManaged("tamperProtectionEnforcementLevel") ? "portal" : "local"
+            },
+            {
+                key: i18n("Network protection"),
+                value: String(page.app.hv("networkProtectionEnforcementLevel", "—")),
+                origin: page.app.hManaged("networkProtectionEnforcementLevel") ? "portal" : "local"
+            },
+            {
+                key: i18n("On-demand threads"),
+                value: String(page.deepBox("antivirus", "maximumOnDemandScanThreads", "—")),
+                origin: "local"
+            },
+            {
+                key: i18n("Scan archives"),
+                value: page.onOff(page.deepBox("antivirus", "scanArchives", "—"), i18n("on"), i18n("off")),
+                origin: "local"
+            },
+            {
+                key: i18n("Scan when idle"),
+                value: page.onOff(page.deepBox("scheduled_scan", "runScanWhenIdle", "—"), i18n("on"), i18n("off")),
+                origin: "local"
+            }
+        ];
 
         var cloud = [
-            { key: i18n("Cloud-delivered protection"), value: page.onOff(page.app.hv("cloudEnabled", false), i18n("on"), i18n("off")),
-              origin: page.app.hManaged("cloudEnabled") ? "portal" : "local" },
-            { key: i18n("Cloud diagnostic data"), value: page.onOff(page.app.hv("cloudDiagnosticEnabled", false), i18n("on"), i18n("off")),
-              origin: page.app.hManaged("cloudDiagnosticEnabled") ? "portal" : "local" },
-            { key: i18n("Sample submission"), value: String(page.app.hv("cloudAutomaticSampleSubmissionConsent", "—")),
-              origin: page.app.hManaged("cloudAutomaticSampleSubmissionConsent") ? "portal" : "local" },
-            { key: i18n("Automatic updates"), value: page.onOff(page.app.hv("automaticDefinitionUpdateEnabled", false), i18n("on"), i18n("off")),
-              origin: page.app.hManaged("automaticDefinitionUpdateEnabled") ? "portal" : "local" },
-            { key: i18n("Proxy"), value: String(page.app.hv("proxy", "—")),
-              origin: page.app.hManaged("proxy") ? "portal" : "local" }
-        ]
+            {
+                key: i18n("Cloud-delivered protection"),
+                value: page.onOff(page.app.hv("cloudEnabled", false), i18n("on"), i18n("off")),
+                origin: page.app.hManaged("cloudEnabled") ? "portal" : "local"
+            },
+            {
+                key: i18n("Cloud diagnostic data"),
+                value: page.onOff(page.app.hv("cloudDiagnosticEnabled", false), i18n("on"), i18n("off")),
+                origin: page.app.hManaged("cloudDiagnosticEnabled") ? "portal" : "local"
+            },
+            {
+                key: i18n("Sample submission"),
+                value: String(page.app.hv("cloudAutomaticSampleSubmissionConsent", "—")),
+                origin: page.app.hManaged("cloudAutomaticSampleSubmissionConsent") ? "portal" : "local"
+            },
+            {
+                key: i18n("Automatic updates"),
+                value: page.onOff(page.app.hv("automaticDefinitionUpdateEnabled", false), i18n("on"), i18n("off")),
+                origin: page.app.hManaged("automaticDefinitionUpdateEnabled") ? "portal" : "local"
+            },
+            {
+                key: i18n("Proxy"),
+                value: String(page.app.hv("proxy", "—")),
+                origin: page.app.hManaged("proxy") ? "portal" : "local"
+            }
+        ];
 
         var edr = [
-            { key: i18n("Managed by"), value: page.app.managedBy !== "" ? page.app.managedBy : "—",
-              origin: page.app.hManaged("managedBy") ? "portal" : "local" },
-            { key: i18n("Organization id"), value: page.app.orgId !== "" ? page.app.orgId : "—", origin: "portal" },
-            { key: i18n("Device tag"), value: page.tagText(), origin: "portal" },
-            { key: i18n("Machine id"), value: page.app.machineId !== "" ? page.app.machineId : "—", origin: "—" },
-            { key: i18n("Group ids"), value: String(page.app.hv("edrGroupIds", "")) !== "" ? String(page.app.hv("edrGroupIds", "")) : "—",
-              origin: "local" },
-            { key: i18n("Preferred geo"), value: String(page.deepBox("edr", "edrPreferredGeo", "—")), origin: "—" }
-        ]
+            {
+                key: i18n("Managed by"),
+                value: page.app.managedBy !== "" ? page.app.managedBy : "—",
+                origin: page.app.hManaged("managedBy") ? "portal" : "local"
+            },
+            {
+                key: i18n("Organization id"),
+                value: page.app.orgId !== "" ? page.app.orgId : "—",
+                origin: "portal"
+            },
+            {
+                key: i18n("Device tag"),
+                value: page.tagText(),
+                origin: "portal"
+            },
+            {
+                key: i18n("Machine id"),
+                value: page.app.machineId !== "" ? page.app.machineId : "—",
+                origin: "—"
+            },
+            {
+                key: i18n("Group ids"),
+                value: String(page.app.hv("edrGroupIds", "")) !== "" ? String(page.app.hv("edrGroupIds", "")) : "—",
+                origin: "local"
+            },
+            {
+                key: i18n("Preferred geo"),
+                value: String(page.deepBox("edr", "edrPreferredGeo", "—")),
+                origin: "—"
+            }
+        ];
 
         var device = [
-            { key: i18n("Agent"), value: page.app.agentVersion !== "" ? page.app.agentVersion : "—", origin: "—" },
-            { key: i18n("Engine"), value: page.app.engineVersion !== "" ? page.app.engineVersion : "—", origin: "—" },
-            { key: i18n("Security intelligence"), value: page.app.definitionsVersion !== "" ? page.app.definitionsVersion : "—", origin: "—" },
-            { key: i18n("Engine load"), value: String(page.app.hv("engineLoadStatus", "—")), origin: "—" },
-            { key: i18n("Licensed"), value: page.onOff(page.app.hv("licensed", false), i18n("yes"), i18n("no")), origin: "—" },
-            { key: i18n("Service"), value: page.app.serviceState !== "" ? page.app.serviceState : "—", origin: "—" },
-            { key: i18n("Managed profile"), value: page.app.managedProfile ? i18n("present") : i18n("absent"), origin: "—" },
-            { key: i18n("Exclusion merge policy"),
-              value: page.app.managedProfile ? i18n("see policy file") : i18n("merge (default)"), origin: "default" }
-        ]
+            {
+                key: i18n("Agent"),
+                value: page.app.agentVersion !== "" ? page.app.agentVersion : "—",
+                origin: "—"
+            },
+            {
+                key: i18n("Engine"),
+                value: page.app.engineVersion !== "" ? page.app.engineVersion : "—",
+                origin: "—"
+            },
+            {
+                key: i18n("Security intelligence"),
+                value: page.app.definitionsVersion !== "" ? page.app.definitionsVersion : "—",
+                origin: "—"
+            },
+            {
+                key: i18n("Engine load"),
+                value: String(page.app.hv("engineLoadStatus", "—")),
+                origin: "—"
+            },
+            {
+                key: i18n("Licensed"),
+                value: page.onOff(page.app.hv("licensed", false), i18n("yes"), i18n("no")),
+                origin: "—"
+            },
+            {
+                key: i18n("Service"),
+                value: page.app.serviceState !== "" ? page.app.serviceState : "—",
+                origin: "—"
+            },
+            {
+                key: i18n("Managed profile"),
+                value: page.app.managedProfile ? i18n("present") : i18n("absent"),
+                origin: "—"
+            },
+            {
+                key: i18n("Exclusion merge policy"),
+                value: page.app.managedProfile ? i18n("see policy file") : i18n("merge (default)"),
+                origin: "default"
+            }
+        ];
 
         return [
-            { id: "protection", title: i18n("Protection"), rows: protection },
-            { id: "cloud", title: i18n("Cloud"), rows: cloud },
-            { id: "edr", title: i18n("Managed by your organisation"), rows: edr },
-            { id: "device", title: i18n("Device"), rows: device }
-        ]
+            {
+                id: "protection",
+                title: i18n("Protection"),
+                rows: protection
+            },
+            {
+                id: "cloud",
+                title: i18n("Cloud"),
+                rows: cloud
+            },
+            {
+                id: "edr",
+                title: i18n("Managed by your organisation"),
+                rows: edr
+            },
+            {
+                id: "device",
+                title: i18n("Device"),
+                rows: device
+            }
+        ];
     }
 
     function visibleSections() {
-        var out = []
+        var out = [];
         for (var i = 0; i < page.sections.length; i++) {
-            if (page.filter === "all" || page.filter === page.sections[i].id) out.push(page.sections[i])
+            if (page.filter === "all" || page.filter === page.sections[i].id)
+                out.push(page.sections[i]);
         }
-        return out
+        return out;
     }
 
     ColumnLayout {
@@ -128,7 +246,9 @@ Flickable {
         width: page.width - 34
         spacing: 0
 
-        Item { Layout.preferredHeight: 15 }
+        Item {
+            Layout.preferredHeight: 15
+        }
 
         RowLayout {
             spacing: 8
@@ -148,7 +268,6 @@ Flickable {
                 font.weight: Font.DemiBold
                 Layout.fillWidth: true
             }
-
         }
 
         Text {
@@ -189,7 +308,8 @@ Flickable {
 
                     QQC2.Switch {
                         checked: page.app.rtpEnabled
-                        onToggled: if (checked !== page.app.rtpEnabled) page.app.setRealTimeProtection(checked)
+                        onToggled: if (checked !== page.app.rtpEnabled)
+                            page.app.setRealTimeProtection(checked)
                     }
                 }
 
@@ -198,14 +318,17 @@ Flickable {
 
                     Text {
                         Layout.fillWidth: true
-                        text: i18n("Scheduled scans")
-                        color: page.t.text
-                        font.pixelSize: 12
+                        text: i18n("Scheduled scans are on the Scans page")
+                        color: page.t.dimmer
+                        font.pixelSize: 11
                     }
 
-                    QQC2.Switch {
-                        checked: String(page.deepBox("scheduled_scan", "enabled", "disabled")) === "enabled"
-                        onToggled: page.app.setScheduledScans(checked)
+                    Btn {
+                        t: page.t
+                        small: true
+                        ghost: true
+                        text: i18n("Open")
+                        onClicked: page.app.setPage("scans")
                     }
                 }
             }
@@ -219,11 +342,26 @@ Flickable {
 
             Repeater {
                 model: [
-                    { id: "all", label: i18n("All") },
-                    { id: "protection", label: i18n("Protection") },
-                    { id: "cloud", label: i18n("Cloud") },
-                    { id: "edr", label: i18n("EDR") },
-                    { id: "device", label: i18n("Device") }
+                    {
+                        id: "all",
+                        label: i18n("All")
+                    },
+                    {
+                        id: "protection",
+                        label: i18n("Protection")
+                    },
+                    {
+                        id: "cloud",
+                        label: i18n("Cloud")
+                    },
+                    {
+                        id: "edr",
+                        label: i18n("EDR")
+                    },
+                    {
+                        id: "device",
+                        label: i18n("Device")
+                    }
                 ]
 
                 Rectangle {
@@ -250,7 +388,9 @@ Flickable {
                 }
             }
 
-            Item { Layout.fillWidth: true }
+            Item {
+                Layout.fillWidth: true
+            }
         }
 
         // ── table ────────────────────────────────────────────────────────
@@ -349,9 +489,7 @@ Flickable {
 
             Text {
                 Layout.fillWidth: true
-                text: page.app.deep === null
-                      ? i18n("Reading detailed settings…")
-                      : i18n("Values marked portal are set centrally and cannot be changed here.")
+                text: page.app.deep === null ? i18n("Reading detailed settings…") : i18n("Values marked portal are set centrally and cannot be changed here.")
                 color: page.t.dimmer
                 font.pixelSize: 11
                 wrapMode: Text.Wrap
@@ -366,6 +504,8 @@ Flickable {
             }
         }
 
-        Item { Layout.fillHeight: true }
+        Item {
+            Layout.fillHeight: true
+        }
     }
 }

@@ -15,45 +15,61 @@ Item {
     property var model: []
 
     function iconFor(kind, status) {
-        if (kind === "threat") return "dialog-error"
-        if (kind === "protection") return status === "warn" ? "dialog-warning" : "security-high"
-        if (kind === "update") return "arrow-down"
-        if (kind === "scan") return status === "bad" ? "dialog-error" : (status === "warn" ? "dialog-warning" : "dialog-ok")
-        return "configure"
+        if (kind === "threat")
+            return "dialog-error";
+        if (kind === "protection")
+            return status === "warn" ? "dialog-warning" : "security-high";
+        if (kind === "update")
+            return "arrow-down";
+        if (kind === "scan")
+            return status === "bad" ? "dialog-error" : (status === "warn" ? "dialog-warning" : "dialog-ok");
+        return "configure";
     }
 
     function matches(event) {
-        if (page.kind !== "all" && event.kind !== page.kind) return false
-        if (page.rangeDays > 0 && event.ts < Date.now() - page.rangeDays * 86400000) return false
+        if (page.kind !== "all" && event.kind !== page.kind)
+            return false;
+        if (page.rangeDays > 0 && event.ts < Date.now() - page.rangeDays * 86400000)
+            return false;
         if (page.searchText !== "") {
-            var needle = page.searchText.toLowerCase()
-            var hay = (String(event.title) + " " + String(event.detail)).toLowerCase()
-            if (hay.indexOf(needle) === -1) return false
+            var needle = page.searchText.toLowerCase();
+            var hay = (String(event.title) + " " + String(event.detail)).toLowerCase();
+            if (hay.indexOf(needle) === -1)
+                return false;
         }
-        return true
+        return true;
     }
 
     function rebuild() {
-        var rows = []
-        var lastDay = ""
+        var rows = [];
+        var lastDay = "";
         for (var i = 0; i < page.app.activity.length; i++) {
-            var event = page.app.activity[i]
-            if (!page.matches(event)) continue
-            var day = page.app.fmtDay(event.ts)
+            var event = page.app.activity[i];
+            if (!page.matches(event))
+                continue;
+            var day = page.app.fmtDay(event.ts);
             if (day !== lastDay) {
-                rows.push({ header: true, label: day })
-                lastDay = day
+                rows.push({
+                    header: true,
+                    label: day
+                });
+                lastDay = day;
             }
-            rows.push({ header: false, event: event })
+            rows.push({
+                header: false,
+                event: event
+            });
         }
-        page.model = rows
+        page.model = rows;
     }
 
     Component.onCompleted: rebuild()
 
     Connections {
         target: page.app
-        function onActivityChanged() { page.rebuild() }
+        function onActivityChanged() {
+            page.rebuild();
+        }
     }
 
     onKindChanged: rebuild()
@@ -124,12 +140,30 @@ Item {
 
                 Repeater {
                     model: [
-                        { id: "all", label: i18n("All") },
-                        { id: "threat", label: i18n("Threats") },
-                        { id: "scan", label: i18n("Scans") },
-                        { id: "update", label: i18n("Updates") },
-                        { id: "protection", label: i18n("Protection") },
-                        { id: "action", label: i18n("Changes") }
+                        {
+                            id: "all",
+                            label: i18n("All")
+                        },
+                        {
+                            id: "threat",
+                            label: i18n("Threats")
+                        },
+                        {
+                            id: "scan",
+                            label: i18n("Scans")
+                        },
+                        {
+                            id: "update",
+                            label: i18n("Updates")
+                        },
+                        {
+                            id: "protection",
+                            label: i18n("Protection")
+                        },
+                        {
+                            id: "action",
+                            label: i18n("Changes")
+                        }
                     ]
 
                     Rectangle {
@@ -156,7 +190,9 @@ Item {
                     }
                 }
 
-                Item { Layout.fillWidth: true }
+                Item {
+                    Layout.fillWidth: true
+                }
 
                 Rectangle {
                     implicitHeight: 22
@@ -169,10 +205,7 @@ Item {
                     Text {
                         id: rangeLabel
                         anchors.centerIn: parent
-                        text: page.rangeDays === 1 ? i18n("24 hours")
-                              : page.rangeDays === 7 ? i18n("7 days")
-                              : page.rangeDays === 30 ? i18n("30 days")
-                              : i18n("All time")
+                        text: page.rangeDays === 1 ? i18n("24 hours") : page.rangeDays === 7 ? i18n("7 days") : page.rangeDays === 30 ? i18n("30 days") : i18n("All time")
                         color: "#b9b9b9"
                         font.pixelSize: 11
                     }
@@ -180,9 +213,7 @@ Item {
                     MouseArea {
                         anchors.fill: parent
                         cursorShape: Qt.PointingHandCursor
-                        onClicked: page.rangeDays = page.rangeDays === 1 ? 7
-                                              : page.rangeDays === 7 ? 30
-                                              : page.rangeDays === 30 ? 0 : 1
+                        onClicked: page.rangeDays = page.rangeDays === 1 ? 7 : page.rangeDays === 7 ? 30 : page.rangeDays === 30 ? 0 : 1
                     }
                 }
             }
@@ -194,10 +225,10 @@ Item {
             Layout.fillHeight: true
             Layout.topMargin: 8
             clip: true
-            rightMargin: 14
+            rightMargin: 24
             model: page.model
             boundsBehavior: Flickable.StopAtBounds
-            QQC2.ScrollBar.vertical: QQC2.ScrollBar { }
+            QQC2.ScrollBar.vertical: QQC2.ScrollBar {}
 
             delegate: Item {
                 id: cell
@@ -235,11 +266,7 @@ Item {
                 width: parent.width - 60
                 horizontalAlignment: Text.AlignHCenter
                 visible: page.model.length === 0
-                text: page.app.historyError !== ""
-                      ? page.app.historyError
-                      : (page.app.activity.length === 0
-                         ? i18n("Nothing recorded yet.\nDefender does not keep a local event log, so this list grows as the widget watches.")
-                         : i18n("No events match this filter."))
+                text: page.app.historyError !== "" ? page.app.historyError : (page.app.activity.length === 0 ? i18n("Nothing recorded yet.\nDefender does not keep a local event log, so this list grows as the widget watches.") : i18n("No events match this filter."))
                 color: page.t.dimmer
                 font.pixelSize: 11
                 wrapMode: Text.Wrap
@@ -270,8 +297,7 @@ Item {
             spacing: 8
 
             Text {
-                text: i18np("%1 event", "%1 events", page.app.activity.length)
-                      + " · " + i18n("kept %1 days", page.app.historyDays)
+                text: i18np("%1 event", "%1 events", page.app.activity.length) + " · " + i18n("kept %1 days", page.app.historyDays)
                 color: "#6f6f6f"
                 font.pixelSize: 11
                 Layout.fillWidth: true
@@ -295,8 +321,8 @@ Item {
         nameFilters: [i18n("CSV file (*.csv)"), i18n("JSON file (*.json)")]
         currentFile: page.app.homeDir + "/defender-activity.csv"
         onAccepted: {
-            var path = selectedFile.toString()
-            page.app.exportHistory(path.endsWith(".json") ? "json" : "csv", path)
+            var path = selectedFile.toString();
+            page.app.exportHistory(path.endsWith(".json") ? "json" : "csv", path);
         }
     }
 }

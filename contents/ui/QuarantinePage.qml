@@ -13,22 +13,26 @@ Item {
     property string pendingRestoreName: ""
 
     function pathFrom(detail) {
-        if (!detail) return ""
-        var found = ""
+        if (!detail)
+            return "";
+        var found = "";
         var walk = function (node, depth) {
-            if (found !== "" || depth > 4 || node === null || typeof node !== "object") return
+            if (found !== "" || depth > 4 || node === null || typeof node !== "object")
+                return;
             for (var key in node) {
-                var value = node[key]
+                var value = node[key];
                 if (typeof value === "string" && /path/i.test(key) && value.indexOf("/") === 0) {
-                    found = value
-                    return
+                    found = value;
+                    return;
                 }
-                if (typeof value === "object") walk(value, depth + 1)
-                if (found !== "") return
+                if (typeof value === "object")
+                    walk(value, depth + 1);
+                if (found !== "")
+                    return;
             }
-        }
-        walk(detail, 0)
-        return found
+        };
+        walk(detail, 0);
+        return found;
     }
 
     ListView {
@@ -39,13 +43,13 @@ Item {
         topMargin: 17
         bottomMargin: 12
         leftMargin: 17
-        rightMargin: 31
+        rightMargin: 40
         spacing: 9
         boundsBehavior: Flickable.StopAtBounds
-        QQC2.ScrollBar.vertical: QQC2.ScrollBar { }
+        QQC2.ScrollBar.vertical: QQC2.ScrollBar {}
 
         header: ColumnLayout {
-            width: list.width - 48
+            width: list.width - 57
             x: 17
             spacing: 0
 
@@ -72,11 +76,7 @@ Item {
             Text {
                 Layout.topMargin: 4
                 Layout.fillWidth: true
-                text: page.app.quarantineCount > 0
-                      ? i18np("%1 item is locked away and cannot run. Restore only if you trust the file.",
-                              "%1 items are locked away and cannot run. Restore only if you trust them.",
-                              page.app.quarantineCount)
-                      : i18n("Nothing is quarantined. Defender moves detected malware here so it cannot run.")
+                text: page.app.quarantineCount > 0 ? i18np("%1 item is locked away and cannot run. Restore only if you trust the file.", "%1 items are locked away and cannot run. Restore only if you trust them.", page.app.quarantineCount) : i18n("Nothing is quarantined. Defender moves detected malware here so it cannot run.")
                 color: page.t.dim
                 font.pixelSize: 12
                 wrapMode: Text.Wrap
@@ -92,7 +92,7 @@ Item {
 
         delegate: Rectangle {
             id: card
-            width: list.width - 48
+            width: list.width - 57
             height: cardContent.implicitHeight + 22
             radius: 6
             color: page.t.card
@@ -140,7 +140,11 @@ Item {
                     columnSpacing: 10
                     rowSpacing: 3
 
-                    Text { text: i18n("Detected"); color: "#757575"; font.pixelSize: 11 }
+                    Text {
+                        text: i18n("Detected")
+                        color: "#757575"
+                        font.pixelSize: 11
+                    }
                     Text {
                         Layout.fillWidth: true
                         text: page.app.fmtDateTime(modelData.detected) + " · " + i18n("real-time")
@@ -149,7 +153,11 @@ Item {
                         elide: Text.ElideRight
                     }
 
-                    Text { text: i18n("Type"); color: "#757575"; font.pixelSize: 11 }
+                    Text {
+                        text: i18n("Type")
+                        color: "#757575"
+                        font.pixelSize: 11
+                    }
                     Text {
                         Layout.fillWidth: true
                         text: modelData.type
@@ -174,7 +182,11 @@ Item {
                         visible: text !== ""
                     }
 
-                    Text { text: i18n("Threat id"); color: "#757575"; font.pixelSize: 11 }
+                    Text {
+                        text: i18n("Threat id")
+                        color: "#757575"
+                        font.pixelSize: 11
+                    }
                     Text {
                         Layout.fillWidth: true
                         text: modelData.id
@@ -204,9 +216,9 @@ Item {
                         text: i18n("Restore…")
                         icon: "document-save-as"
                         onClicked: {
-                            page.pendingRestoreId = modelData.id
-                            page.pendingRestoreName = modelData.name
-                            restoreDialog.open()
+                            page.pendingRestoreId = modelData.id;
+                            page.pendingRestoreName = modelData.name;
+                            restoreDialog.open();
                         }
                     }
 
@@ -225,22 +237,24 @@ Item {
                         text: page.app.threatDetails[modelData.id] ? i18n("Hide details") : i18n("Details")
                         onClicked: {
                             if (page.app.threatDetails[modelData.id]) {
-                                var map = page.app.threatDetails
-                                delete map[modelData.id]
-                                page.app.threatDetails = map
+                                var map = page.app.threatDetails;
+                                delete map[modelData.id];
+                                page.app.threatDetails = map;
                             } else {
-                                page.app.loadThreatDetail(modelData.id)
+                                page.app.loadThreatDetail(modelData.id);
                             }
                         }
                     }
 
-                    Item { Layout.fillWidth: true }
+                    Item {
+                        Layout.fillWidth: true
+                    }
                 }
             }
         }
 
         footer: ColumnLayout {
-            width: list.width - 48
+            width: list.width - 57
             x: 17
             spacing: 0
 
@@ -327,7 +341,6 @@ Item {
         id: restoreDialog
         title: i18n("Restore to folder")
         currentFolder: "file://" + page.app.homeDir
-        onAccepted: page.app.restoreQuarantined(page.pendingRestoreId, page.pendingRestoreName,
-                                                selectedFolder.toString().replace(/^file:\/\//, ""))
+        onAccepted: page.app.restoreQuarantined(page.pendingRestoreId, page.pendingRestoreName, selectedFolder.toString().replace(/^file:\/\//, ""))
     }
 }

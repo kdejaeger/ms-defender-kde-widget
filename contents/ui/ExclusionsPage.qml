@@ -339,7 +339,7 @@ Item {
                 Layout.leftMargin: 17
                 Layout.rightMargin: 17
                 clip: true
-                rightMargin: 16
+                rightMargin: 28
                 model: page.model
                 boundsBehavior: Flickable.StopAtBounds
                 QQC2.ScrollBar.vertical: QQC2.ScrollBar {}
@@ -392,6 +392,7 @@ Item {
 
                         Text {
                             visible: !modelData.header
+                            Layout.rightMargin: 4
                             text: "✕"
                             color: "#6b6b6b"
                             font.pixelSize: 12
