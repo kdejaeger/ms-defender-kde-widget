@@ -9,7 +9,7 @@ Item {
     property QtObject app
     property QtObject t
 
-    implicitWidth: 480
+    implicitWidth: 560
     implicitHeight: 700
 
     Rectangle {
@@ -198,6 +198,38 @@ Item {
                 Layout.fillHeight: true
                 ConfigPage { anchors.fill: parent; app: popup.app; t: popup.t }
             }
+        }
+    }
+
+    // ── pin ──────────────────────────────────────────────────────────────
+    // Sits above the pages so it stays put while they scroll.
+    Rectangle {
+        id: pinButton
+        anchors.top: parent.top
+        anchors.right: parent.right
+        anchors.topMargin: 9
+        anchors.rightMargin: 10
+        width: 24
+        height: 24
+        radius: 4
+        z: 6
+        color: popup.app.pinned ? popup.t.selected
+             : (pinHover.hovered ? popup.t.hover : "transparent")
+
+        Kirigami.Icon {
+            anchors.centerIn: parent
+            source: "pin"
+            implicitWidth: 13
+            implicitHeight: 13
+            opacity: popup.app.pinned ? 1 : 0.55
+        }
+
+        HoverHandler { id: pinHover }
+
+        MouseArea {
+            anchors.fill: parent
+            cursorShape: Qt.PointingHandCursor
+            onClicked: popup.app.togglePinned()
         }
     }
 

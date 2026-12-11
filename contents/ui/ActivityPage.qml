@@ -194,6 +194,7 @@ Item {
             Layout.fillHeight: true
             Layout.topMargin: 8
             clip: true
+            rightMargin: 14
             model: page.model
             boundsBehavior: Flickable.StopAtBounds
             QQC2.ScrollBar.vertical: QQC2.ScrollBar { }

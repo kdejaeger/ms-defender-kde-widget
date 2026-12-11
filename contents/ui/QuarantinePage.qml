@@ -39,13 +39,13 @@ Item {
         topMargin: 17
         bottomMargin: 12
         leftMargin: 17
-        rightMargin: 17
+        rightMargin: 31
         spacing: 9
         boundsBehavior: Flickable.StopAtBounds
         QQC2.ScrollBar.vertical: QQC2.ScrollBar { }
 
         header: ColumnLayout {
-            width: list.width - 34
+            width: list.width - 48
             x: 17
             spacing: 0
 
@@ -92,7 +92,7 @@ Item {
 
         delegate: Rectangle {
             id: card
-            width: list.width - 34
+            width: list.width - 48
             height: cardContent.implicitHeight + 22
             radius: 6
             color: page.t.card
@@ -240,7 +240,7 @@ Item {
         }
 
         footer: ColumnLayout {
-            width: list.width - 34
+            width: list.width - 48
             x: 17
             spacing: 0
 

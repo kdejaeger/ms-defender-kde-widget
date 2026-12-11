@@ -149,13 +149,6 @@ Flickable {
                 Layout.fillWidth: true
             }
 
-            Btn {
-                t: page.t
-                small: true
-                ghost: true
-                text: i18n("Refresh")
-                onClicked: page.app.refresh(true)
-            }
         }
 
         Text {
@@ -350,15 +343,27 @@ Flickable {
             }
         }
 
-        Text {
+        RowLayout {
             Layout.topMargin: 10
             Layout.fillWidth: true
-            text: page.app.deep === null
-                  ? i18n("Reading detailed settings…")
-                  : i18n("Values marked portal are set centrally and cannot be changed here.")
-            color: page.t.dimmer
-            font.pixelSize: 11
-            wrapMode: Text.Wrap
+
+            Text {
+                Layout.fillWidth: true
+                text: page.app.deep === null
+                      ? i18n("Reading detailed settings…")
+                      : i18n("Values marked portal are set centrally and cannot be changed here.")
+                color: page.t.dimmer
+                font.pixelSize: 11
+                wrapMode: Text.Wrap
+            }
+
+            Btn {
+                t: page.t
+                small: true
+                ghost: true
+                text: i18n("Refresh")
+                onClicked: page.app.refresh(true)
+            }
         }
 
         Item { Layout.fillHeight: true }

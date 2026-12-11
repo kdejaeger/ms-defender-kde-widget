@@ -43,6 +43,10 @@ PlasmoidItem {
     property var lastUpdate: null
     property bool scanRunning: false
 
+    // Pinned keeps the popup open while a polkit prompt steals focus, which is
+    // what happens as soon as an action needs root.
+    property bool pinned: false
+
     property bool lastRtpState: Plasmoid.configuration.lastRtpState
     property string toast: ""
     property string currentPage: Plasmoid.configuration.lastPage || "overview"
@@ -892,6 +896,10 @@ PlasmoidItem {
         })
     }
 
+    function togglePinned() {
+        root.pinned = !root.pinned
+    }
+
     function setPage(page) {
         root.currentPage = page
         Plasmoid.configuration.lastPage = page
@@ -900,7 +908,9 @@ PlasmoidItem {
     }
 
     // ── representations ──────────────────────────────────────────────────
-    switchWidth: 480
+    hideOnWindowDeactivate: !root.pinned
+
+    switchWidth: 560
     switchHeight: 700
     toolTipMainText: i18n("Microsoft Defender")
     toolTipSubText: root.statusHeadline + "\n"

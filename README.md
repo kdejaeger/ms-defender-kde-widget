@@ -17,11 +17,14 @@ the Windows Security layout — dark, left rail, status tiles.
 | **Overview** | Status hero, four state tiles (real-time protection, security intelligence, last scan, quarantine), quick actions, the last three events |
 | **Activity** | Protection history grouped by day, search, type filters, 24 h / 7 d / 30 d / all-time range, CSV or JSON export |
 | **Quarantine** | Every detected item with type, detection time and threat id; delete, restore to a folder, allow a threat; allowed-threat list |
-| **Exclusions** | The full exclusion list grouped and filtered, scope chips, add and remove local exclusions, warning about global scope |
+| **Exclusions** | The full exclusion list grouped and filtered, scope and origin chips, add and remove local exclusions, warning about global scope |
 | **Config** | Every effective setting with its value and origin (local, portal or default), live toggles for real-time protection and scheduled scans |
 
 The panel icon is a status-coloured shield with a quarantine count badge:
 green protected, amber attention, red threats, grey stopped.
+
+The pin at the top right keeps the popup open when it loses focus, which is
+what happens the moment a polkit password prompt appears.
 
 Notifications fire when a threat is detected or quarantined, when real-time
 protection is turned off, and when security intelligence is more than three days

@@ -259,15 +259,6 @@ Item {
                 }
 
                 Item { Layout.fillWidth: true }
-
-                Btn {
-                    t: page.t
-                    small: true
-                    ghost: true
-                    text: i18n("Refresh")
-                    enabled: !page.app.exclusionsLoading
-                    onClicked: page.app.unlockExclusions(true)
-                }
             }
 
             ListView {
@@ -278,6 +269,7 @@ Item {
                 Layout.leftMargin: 17
                 Layout.rightMargin: 17
                 clip: true
+                rightMargin: 16
                 model: page.model
                 boundsBehavior: Flickable.StopAtBounds
                 QQC2.ScrollBar.vertical: QQC2.ScrollBar { }
@@ -305,6 +297,7 @@ Item {
 
                         Text {
                             Layout.fillWidth: true
+                            Layout.minimumWidth: 0
                             text: modelData.header ? "" : modelData.item.path
                             color: "#dcdcdc"
                             font.pixelSize: 12
@@ -316,6 +309,15 @@ Item {
                             t: page.t
                             visible: !modelData.header && modelData.item.scope !== ""
                             text: modelData.header ? "" : modelData.item.scope
+                        }
+
+                        // Without a central policy file every entry came from
+                        // this machine, so the origin is known. With one, an
+                        // entry could be either and the CLI does not say.
+                        Chip {
+                            t: page.t
+                            visible: !modelData.header && !page.app.managedProfile
+                            text: modelData.header ? "" : i18n("local")
                         }
 
                         Text {
@@ -501,6 +503,15 @@ Item {
                     text: i18n("%1 of %2 shown", page.model.filter(function (r) { return !r.header }).length, page.countOf("all"))
                     color: "#6f6f6f"
                     font.pixelSize: 11
+                }
+
+                Btn {
+                    t: page.t
+                    small: true
+                    ghost: true
+                    text: i18n("Refresh")
+                    enabled: !page.app.exclusionsLoading
+                    onClicked: page.app.unlockExclusions(true)
                 }
             }
         }

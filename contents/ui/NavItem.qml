@@ -41,36 +41,41 @@ Rectangle {
 
     Text {
         anchors.left: navIcon.right
-        anchors.leftMargin: 7
-        anchors.right: badgeRect.visible ? badgeRect.left : parent.right
+        anchors.leftMargin: 8
+        anchors.right: parent.right
         anchors.rightMargin: 6
         anchors.verticalCenter: parent.verticalCenter
         text: nav.label
         elide: Text.ElideRight
         color: "#c6c6c6"
-        font.pixelSize: 13
+        font.pixelSize: 12
         font.weight: nav.active ? Font.Medium : Font.Normal
         opacity: nav.active ? 1 : 0.95
     }
 
+    // Count badge rides on the icon so the label keeps the full row width.
     Rectangle {
         id: badgeRect
         visible: nav.count > 0
-        width: badgeText.implicitWidth + 10
-        height: 16
-        radius: 8
-        color: "#33201f"
-        anchors.right: parent.right
-        anchors.rightMargin: 8
-        anchors.verticalCenter: parent.verticalCenter
+        width: Math.max(14, badgeText.implicitWidth + 8)
+        height: 14
+        radius: 7
+        color: "#c92a2a"
+        border.width: 1.5
+        border.color: t ? t.rail : "#0d0d0d"
+        anchors.left: navIcon.right
+        anchors.leftMargin: -7
+        anchors.top: navIcon.top
+        anchors.topMargin: -5
+        z: 2
 
         Text {
             id: badgeText
             anchors.centerIn: parent
-            text: nav.count
-            color: t ? t.red : "#ff8a8a"
-            font.pixelSize: 11
-            font.weight: Font.DemiBold
+            text: nav.count > 99 ? "99+" : nav.count
+            color: "#ffffff"
+            font.pixelSize: 9
+            font.weight: Font.Bold
         }
     }
 
