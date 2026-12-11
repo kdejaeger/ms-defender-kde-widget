@@ -32,9 +32,7 @@ Flickable {
         { key: "runScanWhenIdle", label: i18n("Only when the system is idle"),
           detail: i18n("Waits for you to stop typing and clicking.") },
         { key: "checkForDefinitionsUpdate", label: i18n("Update intelligence first"),
-          detail: i18n("Fetches new signatures before starting.") },
-        { key: "randomizeStartTime", label: i18n("Randomise the start time"),
-          detail: i18n("Avoids every machine scanning at the same minute.") }
+          detail: i18n("Fetches new signatures before starting.") }
     ]
 
     // ── reading Defender's answer ────────────────────────────────────────
@@ -230,7 +228,7 @@ Flickable {
                     Layout.fillWidth: true
                     text: page.draftEnabled
                           ? i18n("Scheduled scans will run once you save a schedule below.")
-                          : i18n("Off: nothing runs, even if a day and time are set.")
+                          : i18n("Off: nothing runs. Defender also hides any stored schedule while the feature is off, so the fields below read as empty until you turn it on.")
                     color: page.t.dimmer
                     font.pixelSize: 11
                     wrapMode: Text.Wrap
@@ -259,6 +257,7 @@ Flickable {
                 currentIndex: page.draftQuick
                 onActivated: {
                     page.draftQuick = index
+                    if (!page.draftEnabled) page.draftEnabled = true
                     page.edited = true
                 }
                 delegate: QQC2.ItemDelegate {
@@ -310,6 +309,7 @@ Flickable {
                 currentIndex: page.draftDay
                 onActivated: {
                     page.draftDay = index
+                    if (!page.draftEnabled) page.draftEnabled = true
                     page.edited = true
                 }
             }

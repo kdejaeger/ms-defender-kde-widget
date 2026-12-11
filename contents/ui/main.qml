@@ -739,8 +739,7 @@ PlasmoidItem {
     readonly property var scheduledFlagOptions: ({
         "lowPriority": "low-priority",
         "runScanWhenIdle": "scan-when-idle",
-        "checkForDefinitionsUpdate": "check-for-definitions",
-        "randomizeStartTime": "randomize-start-time"
+        "checkForDefinitionsUpdate": "check-for-definitions"
     })
 
     function scheduledScript(groups) {

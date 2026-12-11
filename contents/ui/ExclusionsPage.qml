@@ -346,7 +346,7 @@ Item {
 
                 delegate: Item {
                     id: cell
-                    width: list.width
+                    width: list.width - list.rightMargin
                     height: modelData.header ? 22 : 26
 
                     Text {
