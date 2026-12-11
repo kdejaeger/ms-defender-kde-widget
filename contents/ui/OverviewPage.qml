@@ -143,16 +143,27 @@ Flickable {
                 t: page.t
                 iconSource: Qt.resolvedUrl("icons/tile-scan.svg")
                 label: i18n("Last scan")
-                stateText: page.lastScan === null ? i18n("Never run")
-                                        : (page.lastScanThreats > 0
-                                           ? i18np("%1 threat", "%1 threats", page.lastScanThreats)
-                                           : i18n("Clean"))
-                stateColor: page.lastScan === null ? page.t.dimmer
-                            : (page.lastScanThreats > 0 ? page.t.amber : page.t.green)
+                stateText: {
+                    if (page.lastScan === null)
+                        return i18n("Never run");
+                    if (page.lastScan.state === "failed")
+                        return i18n("Failed");
+                    if (page.lastScanThreats > 0)
+                        return i18np("%1 threat", "%1 threats", page.lastScanThreats);
+                    return i18n("Clean");
+                }
+                stateColor: {
+                    if (page.lastScan === null)
+                        return page.t.dimmer;
+                    if (page.lastScan.state === "failed")
+                        return page.t.amber;
+                    return page.lastScanThreats > 0 ? page.t.amber : page.t.green;
+                }
                 detail: page.lastScan === null ? i18n("Run a scan to see results here")
                         : (page.app.fmtDateTime(page.lastScan.startTime) + " · " + page.lastScan.type + "\n"
                            + page.app.fmtCount(page.lastScan.filesScanned || 0) + " " + i18n("files") + " · "
-                           + page.app.fmtDuration(Number(page.lastScan.endTime) - Number(page.lastScan.startTime)))
+                           + page.app.fmtDuration((Number(page.lastScan.endTime) || Number(page.lastScan.startTime))
+                                                          - Number(page.lastScan.startTime)))
             }
 
             Tile {

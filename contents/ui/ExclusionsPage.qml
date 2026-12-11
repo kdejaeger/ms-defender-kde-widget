@@ -585,7 +585,7 @@ Item {
         title: i18n("Exclude a folder")
         currentFolder: "file://" + page.app.homeDir
         onAccepted: {
-            page.addValue = selectedFolder.toString().replace(/^file:\/\//, "");
+            page.addValue = page.app.filePath(selectedFolder);
             valueField.text = page.addValue;
             page.showAdd = true;
         }
@@ -597,7 +597,7 @@ Item {
         fileMode: FileDialog.OpenFile
         currentFolder: "file://" + page.app.homeDir
         onAccepted: {
-            page.addValue = selectedFile.toString().replace(/^file:\/\//, "");
+            page.addValue = page.app.filePath(selectedFile);
             valueField.text = page.addValue;
             page.showAdd = true;
         }

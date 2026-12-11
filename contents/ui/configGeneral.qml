@@ -63,6 +63,17 @@ Kirigami.FormLayout {
             }
         }
 
+        QQC2.Label {
+            Layout.maximumWidth: Kirigami.Units.gridUnit * 24
+            wrapMode: Text.Wrap
+            opacity: 0.75
+            font.pixelSize: 11
+            text: i18n("What a new exclusion covers. "
+                       + "\"Antivirus only\": Defender stops scanning that path, but its EDR sensor still watches it and can still raise alerts. "
+                       + "\"Everything (incl. EDR)\": the sensor ignores it too, so nothing happening there will ever alert you. "
+                       + "Antivirus only is the safer default; you can pick the other scope whenever you add an exclusion.")
+        }
+
         Item {
             Kirigami.FormData.isSection: true
             Kirigami.FormData.label: i18n("Notifications")

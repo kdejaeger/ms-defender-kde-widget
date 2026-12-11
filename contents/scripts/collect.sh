@@ -18,15 +18,22 @@ deep=0
 
 errors=()
 
+have_jq=false
+command -v jq >/dev/null 2>&1 && have_jq=true
+
 grab() { # grab <fallback-json> <command...>
     local fallback="$1"; shift
     local out
     if out=$("$@" 2>/dev/null) && [ -n "$out" ]; then
-        printf '%s' "$out"
-    else
-        errors+=("$*")
-        printf '%s' "$fallback"
+        # mdatp can print a warning before its JSON; validating here keeps one
+        # bad field from making the whole document unparseable.
+        if [ "$have_jq" = false ] || printf '%s' "$out" | jq -e . >/dev/null 2>&1; then
+            printf '%s' "$out"
+            return
+        fi
     fi
+    errors+=("$*")
+    printf '%s' "$fallback"
 }
 
 health=$(grab '{}' mdatp health --output json)
@@ -40,7 +47,8 @@ allowed=$(grab '{"list":[]}' mdatp threat allowed list --output json)
 # not, so the widget can report whether a central policy exists.
 managed_present=false
 [ -f /etc/opt/microsoft/mdatp/managed/mdatp_managed.json ] && managed_present=true
-service_state=$(systemctl is-active mdatp.service 2>/dev/null || echo unknown)
+service_state=$(systemctl is-active mdatp.service 2>/dev/null | head -n1)
+[ -n "$service_state" ] || service_state=unknown
 
 deep_json='null'
 if [ "$deep" -eq 1 ]; then
@@ -61,13 +69,13 @@ if [ ${#errors[@]} -gt 0 ]; then
     err_json=$(printf '%s\n' "${errors[@]}" | awk 'BEGIN{printf "["} {gsub(/"/,""); printf "%s\"%s\"", (NR>1?",":""), $0} END{printf "]"}')
 fi
 
-printf '{"ts":%s,"ok":%s,"errors":%s,"managedProfile":%s,"serviceState":"%s","home":"%s","health":%s,"scheduled":%s,"threats":%s,"quarantine":%s,"scans":%s,"allowed":%s,"deep":%s}\n' \
+printf '{"ts":%s,"ok":%s,"errors":%s,"managedProfile":%s,"serviceState":"%s","home":%s,"health":%s,"scheduled":%s,"threats":%s,"quarantine":%s,"scans":%s,"allowed":%s,"deep":%s}\n' \
     "$(date +%s%3N)" \
     "$([ ${#errors[@]} -eq 0 ] && echo true || echo false)" \
     "$err_json" \
     "$managed_present" \
     "$service_state" \
-    "$HOME" \
+    "$(printf '%s' "$HOME" | jq -Rs . 2>/dev/null || printf '"%s"' "${HOME//\"/}")" \
     "$health" \
     "$scheduled" \
     "$threats" \

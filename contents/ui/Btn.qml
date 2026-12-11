@@ -11,7 +11,6 @@ Rectangle {
     property bool danger: false
     property bool ghost: false
     property bool small: false
-    property bool enabled: true
 
     signal clicked()
 

@@ -181,8 +181,19 @@ PlasmoidItem {
         return "'" + String(value).replace(/'/g, "'\\''") + "'";
     }
 
+    // QUrl keeps spaces and non-ASCII percent-encoded; the shell and mdatp want
+    // the real path.
+    function filePath(url) {
+        var text = String(url).replace(/^file:\/\//, "");
+        try {
+            return decodeURIComponent(text);
+        } catch (e) {
+            return text;
+        }
+    }
+
     function scriptPath(name) {
-        return Qt.resolvedUrl("../scripts/" + name).toString().replace(/^file:\/\//, "");
+        return root.filePath(Qt.resolvedUrl("../scripts/" + name));
     }
 
     function relTime(ms) {
@@ -230,6 +241,8 @@ PlasmoidItem {
     }
 
     function fmtDuration(ms) {
+        if (!isFinite(Number(ms)))
+            return "—"
         var s = Math.max(0, Math.round(Number(ms) / 1000));
         if (s < 60)
             return s + " s";
@@ -279,94 +292,54 @@ PlasmoidItem {
     CommandRunner { id: exec }
     CommandRunner { id: execLong }
 
-    property var queue: []
-    property bool queueBusy: false
-    property var activeJob: null
-
-    // The timeout(1) wrapper should always end a job, but if the engine ever
-    // loses an exit code the queue would stay busy and the widget would stop
-    // refreshing forever. This releases it after the budget plus slack.
-    Timer {
-        interval: 5000
-        repeat: true
-        running: root.queueBusy
-        onTriggered: {
-            if (!root.activeJob)
-                return;
-            if (Date.now() - root.activeJob.started < root.activeJob.budget)
-                return;
-            var job = root.activeJob;
-            root.activeJob = null;
-            root.queueBusy = false;
-            exec.cancel();
-            if (job.callback)
-                job.callback("", 124, "Command timed out");
-            root.pumpQueue();
-        }
-    }
-
-    // The executable data engine splits the string into argv and runs it
-    // directly - there is no shell. Pipes, || and redirects only work when the
-    // command is handed to bash explicitly, so every job goes through bash -c.
     function shell(command, timeoutMs) {
-        var seconds = Math.max(1, Math.floor((timeoutMs || 15000) / 1000));
-        var inner = "timeout --signal=TERM --kill-after=2s " + seconds + "s " + command;
-        return "bash -c " + root.q(inner);
+        const seconds = Math.max(1, Math.floor((timeoutMs || 15000) / 1000))
+        const inner = "timeout --signal=TERM --kill-after=2s " + seconds + "s " + command
+        return "bash -c " + root.q(inner)
     }
 
     function run(command, timeoutMs, callback) {
-        var budget = timeoutMs || 15000;
-        root.queue.push({
-            cmd: root.shell(command, budget),
-            callback: callback,
-            budget: budget
-        });
-        root.pumpQueue();
-    }
-
-    function pumpQueue() {
-        if (root.queueBusy || root.queue.length === 0)
-            return;
-        var job = root.queue.shift();
-        root.queueBusy = true;
-        job.started = Date.now();
-        root.activeJob = job;
-        exec.start(job.cmd, function (out, code, err) {
-            if (root.activeJob !== job)
-                return;
-            root.activeJob = null;
-            root.queueBusy = false;
-            if (job.callback)
-                job.callback(out, code, err);
-            root.pumpQueue();
-        });
+        const budget = timeoutMs || 15000
+        exec.start(root.shell(command, budget), callback, budget + 10000)
     }
 
     function runLong(command, timeoutMs, callback) {
-        execLong.start(root.shell(command, timeoutMs || 60000), callback);
+        const budget = timeoutMs || 60000
+        execLong.start(root.shell(command, budget), callback, budget + 10000)
     }
 
     function runPrivileged(args, callback) {
-        root.pinHold();
+        root.pinHold()
         root.runLong("pkexec " + root.q(root.mdatpPath) + " " + args, 180000, function (out, code, err) {
-            root.pinRelease();
-            if (callback) callback(out, code, err);
-        });
+            root.pinRelease()
+            if (callback)
+                callback(out, code, err)
+        })
     }
 
     // ── lifecycle ────────────────────────────────────────────────────────
-    Component.onCompleted: {
+    // Resolved once, and again while it is failing: Defender may be installed
+    // after the widget started.
+    function detectMdatp(onFound) {
         root.run("which mdatp 2>/dev/null || echo ''", 8000, function (out) {
             var path = String(out).trim().split("\n")[0];
             if (path === "") {
                 root.mdatpMissing = true;
                 return;
             }
+            root.mdatpMissing = false;
             root.mdatpPath = path;
+            if (onFound)
+                onFound();
+        });
+    }
+
+    Component.onCompleted: {
+        pollTimer.restart();
+        root.detectMdatp(function () {
             root.loadHistoryKeys();
             root.refresh(true);
         });
-        pollTimer.restart();
     }
 
     Timer {
@@ -655,7 +628,7 @@ PlasmoidItem {
     }
 
     function exportHistory(format, path) {
-        var plain = String(path).replace(/^file:\/\//, "");
+        var plain = root.filePath(path);
         root.run("bash " + root.q(root.scriptPath("history.sh")) + " export " + format + " " + root.q(plain), 30000, function (out, code, err) {
             if (code === 0)
                 root.toast = i18n("Exported to %1", plain);
@@ -695,7 +668,7 @@ PlasmoidItem {
 
     function updateDefinitions() {
         root.run("mdatp definitions update", 300000, function (out, code) {
-            var text = String(out).trim() || String(out).trim();
+            var text = String(out || err).trim();
             root.toast = text;
             toastTimer.restart();
             root.logAction(i18n("Security intelligence update requested"), text, code === 0 ? "ok" : "warn");
@@ -704,11 +677,13 @@ PlasmoidItem {
     }
 
     // ── actions: protection ──────────────────────────────────────────────
-    function setRealTimeProtection(enabled) {
+    function setRealTimeProtection(enabled, onFailed) {
         root.runPrivileged("config real-time-protection --value " + (enabled ? "enabled" : "disabled"), function (out, code, err) {
             if (code !== 0) {
                 root.toast = String(err || out).trim() || i18n("Could not change real-time protection");
                 toastTimer.restart();
+                if (onFailed)
+                    onFailed();
                 return;
             }
             root.logAction(enabled ? i18n("Real-time protection enabled") : i18n("Real-time protection disabled"), i18n("Changed from the widget"), enabled ? "ok" : "warn");
@@ -820,6 +795,8 @@ PlasmoidItem {
         root.runPrivileged("threat get --id " + root.q(id) + " --output json", function (out, code, err) {
             if (code !== 0) {
                 root.threatDetailError = String(err || out).trim();
+                root.toast = root.threatDetailError || i18n("Could not read threat details");
+                toastTimer.restart();
                 return;
             }
             try {
@@ -978,6 +955,13 @@ PlasmoidItem {
         return !/[\n\r\t]/.test(value);
     }
 
+    // mdatp takes exactly epp or global. Anything else (a tampered config value,
+    // or a row that carries both scopes) is refused instead of being pasted into
+    // a command line that runs as root.
+    function scopeArg(scope) {
+        return scope === "global" ? "global" : (scope === "epp" ? "epp" : "");
+    }
+
     function addExclusion(kind, value, scope) {
         if (value === "")
             return;
@@ -986,15 +970,16 @@ PlasmoidItem {
             toastTimer.restart();
             return;
         }
+        const scopeValue = root.scopeArg(scope) || "epp";
         var command = "";
         if (kind === "extension") {
             command = "exclusion extension add --name " + root.q(value);
         } else if (kind === "file") {
-            command = "exclusion file add --path " + root.q(value) + " --scope " + scope;
+            command = "exclusion file add --path " + root.q(value) + " --scope " + scopeValue;
         } else if (kind === "process") {
-            command = "exclusion process add --path " + root.q(value) + " --scope " + scope;
+            command = "exclusion process add --path " + root.q(value) + " --scope " + scopeValue;
         } else {
-            command = "exclusion folder add --path " + root.q(value) + " --scope " + scope;
+            command = "exclusion folder add --path " + root.q(value) + " --scope " + scopeValue;
         }
         root.runPrivileged(command, function (out, code, err) {
             var text = (String(out) + " " + String(err)).toLowerCase();
@@ -1009,15 +994,21 @@ PlasmoidItem {
     }
 
     function removeExclusion(kind, value, scope) {
+        const scopeValue = root.scopeArg(scope);
+        if (scopeValue === "") {
+            root.toast = i18n("This exclusion covers more than one scope, so it can only be removed in the Defender portal.");
+            toastTimer.restart();
+            return;
+        }
         var command = "";
         if (kind === "extension") {
             command = "exclusion extension remove --name " + root.q(value);
         } else if (kind === "file") {
-            command = "exclusion file remove --path " + root.q(value) + " --scope " + scope;
+            command = "exclusion file remove --path " + root.q(value) + " --scope " + scopeValue;
         } else if (kind === "process") {
-            command = "exclusion process remove --path " + root.q(value) + " --scope " + scope;
+            command = "exclusion process remove --path " + root.q(value) + " --scope " + scopeValue;
         } else {
-            command = "exclusion folder remove --path " + root.q(value) + " --scope " + scope;
+            command = "exclusion folder remove --path " + root.q(value) + " --scope " + scopeValue;
         }
         root.runPrivileged(command, function (out, code, err) {
             if (code !== 0) {

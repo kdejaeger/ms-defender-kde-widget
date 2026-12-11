@@ -43,10 +43,14 @@ keys)
 
 append)
     days="${2:-90}"
+    case "$days" in
+    ''|*[!0-9]*) days=90 ;;
+    esac
     require_jq
 
     incoming=$(mktemp)
-    trap 'rm -f "$incoming" "$merged"' EXIT
+    merged=""
+    trap 'rm -f "$incoming" ${merged:+"$merged"}' EXIT
     cat > "$incoming"
     [ -s "$incoming" ] || exit 0
 

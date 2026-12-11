@@ -1,48 +1,84 @@
 import QtQuick
 import org.kde.plasma.plasma5support as Plasma5Support
 
-// One command at a time through the executable data engine.
+// Runs commands one at a time through the executable data engine.
 //
-// The engine emits before a command finishes with an empty stdout, so the exit
-// code is the signal that the output is complete. Callers get (stdout, code,
-// stderr) exactly once per command.
-Plasma5Support.DataSource {
+// The engine emits once before a command finishes, with no exit code, so the
+// exit code is what marks a complete result. Every queued job gets its callback
+// exactly once, and a job that outlives its budget is killed rather than left to
+// block the queue forever.
+QtObject {
     id: runner
 
-    engine: "executable"
-    connectedSources: []
-
+    property var pending: []
+    property bool busy: false
     property string activeSource: ""
     property var activeCallback: null
+    property int activeBudget: 180000
+    property double activeStartedAt: 0
 
-    onNewData: (source, data) => {
-        if (source !== runner.activeSource || data["exit code"] === undefined)
+    function start(command, callback, budgetMs) {
+        const job = { command: command, callback: callback, budget: budgetMs || 180000 }
+        if (runner.busy) {
+            runner.pending.push(job)
             return
+        }
+        runner.begin(job)
+    }
+
+    function begin(job) {
+        runner.busy = true
+        runner.activeSource = job.command
+        runner.activeCallback = job.callback
+        runner.activeBudget = job.budget
+        runner.activeStartedAt = Date.now()
+        dataSource.connectSource(job.command)
+    }
+
+    function finish(out, code, err) {
         const callback = runner.activeCallback
-        const stdout = data["stdout"] || ""
-        const stderr = data["stderr"] || ""
-        const code = Number(data["exit code"])
-        runner.activeSource = ""
+        runner.busy = false
         runner.activeCallback = null
-        runner.disconnectSource(source)
-        // Leave the dataUpdated signal before a callback starts another command.
+        runner.activeBudget = 180000
+        runner.activeSource = ""
+        if (runner.pending.length > 0)
+            runner.begin(runner.pending.shift())
         Qt.callLater(function () {
             if (callback)
-                callback(stdout, code, stderr)
+                callback(out, code, err)
         })
     }
 
-    function start(command, callback) {
-        activeSource = command
-        activeCallback = callback
-        connectSource(command)
+    // Drop the running command and release whoever is waiting for it.
+    function cancel() {
+        const source = runner.activeSource
+        if (source !== "")
+            dataSource.disconnectSource(source)
+        if (runner.busy)
+            runner.finish("", 124, "Command timed out")
     }
 
-    function cancel() {
-        const source = activeSource
-        activeSource = ""
-        activeCallback = null
-        if (source !== "")
-            disconnectSource(source)
+    // Not named "engine": the data source already has a property called
+    // engine (the executable engine name), which would shadow it.
+    property Plasma5Support.DataSource dataSource: Plasma5Support.DataSource {
+        engine: "executable"
+        connectedSources: []
+
+        onNewData: (source, data) => {
+            if (source !== runner.activeSource || data["exit code"] === undefined)
+                return
+            dataSource.disconnectSource(source)
+            runner.finish(data["stdout"] || "", Number(data["exit code"]), data["stderr"] || "")
+        }
+    }
+
+    property Timer watchdog: Timer {
+        interval: 5000
+        repeat: true
+        running: runner.busy
+        onTriggered: {
+            if (Date.now() - runner.activeStartedAt > runner.activeBudget)
+                runner.cancel()
+        }
     }
 }

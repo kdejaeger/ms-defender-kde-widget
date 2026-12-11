@@ -94,7 +94,9 @@ Rectangle {
         }
 
         contentItem: ListView {
-            implicitHeight: Math.min(menuContent.contentHeight, control.popupMaxHeight)
+            // An Item has no contentHeight; derive the list height from the row
+            // height so the popup is never zero-sized.
+            implicitHeight: Math.min(control.count * 26, control.popupMaxHeight)
             model: control.model
             clip: true
             boundsBehavior: Flickable.StopAtBounds
@@ -131,12 +133,6 @@ Rectangle {
                         menu.close()
                     }
                 }
-            }
-
-            Item {
-                id: menuContent
-                visible: false
-                implicitHeight: control.count * 26
             }
         }
     }

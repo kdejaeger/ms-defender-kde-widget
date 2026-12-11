@@ -307,9 +307,17 @@ Flickable {
                     }
 
                     QQC2.Switch {
+                        id: rtpSwitch
                         checked: page.app.rtpEnabled
-                        onToggled: if (checked !== page.app.rtpEnabled)
-                            page.app.setRealTimeProtection(checked)
+                        onToggled: {
+                            if (checked === page.app.rtpEnabled)
+                                return;
+                            page.app.setRealTimeProtection(checked, function () {
+                                // The command failed or the prompt was cancelled:
+                                // show what Defender actually reports.
+                                rtpSwitch.checked = page.app.rtpEnabled;
+                            });
+                        }
                     }
                 }
 

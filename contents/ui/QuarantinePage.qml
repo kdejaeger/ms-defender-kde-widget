@@ -341,6 +341,6 @@ Item {
         id: restoreDialog
         title: i18n("Restore to folder")
         currentFolder: "file://" + page.app.homeDir
-        onAccepted: page.app.restoreQuarantined(page.pendingRestoreId, page.pendingRestoreName, selectedFolder.toString().replace(/^file:\/\//, ""))
+        onAccepted: page.app.restoreQuarantined(page.pendingRestoreId, page.pendingRestoreName, page.app.filePath(selectedFolder))
     }
 }
