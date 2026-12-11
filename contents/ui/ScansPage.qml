@@ -24,39 +24,52 @@ Flickable {
     contentHeight: content.implicitHeight + 26
     boundsBehavior: Flickable.StopAtBounds
 
-    QQC2.ScrollBar.vertical: QQC2.ScrollBar { }
+    QQC2.ScrollBar.vertical: QQC2.ScrollBar {}
 
     readonly property var flagDefs: [
-        { key: "lowPriority", label: i18n("Run with low priority"),
-          detail: i18n("Yields to whatever else the machine is doing.") },
-        { key: "runScanWhenIdle", label: i18n("Only when the system is idle"),
-          detail: i18n("Waits for you to stop typing and clicking.") },
-        { key: "checkForDefinitionsUpdate", label: i18n("Update intelligence first"),
-          detail: i18n("Fetches new signatures before starting.") }
+        {
+            key: "lowPriority",
+            label: i18n("Run with low priority"),
+            detail: i18n("Yields to whatever else the machine is doing.")
+        },
+        {
+            key: "runScanWhenIdle",
+            label: i18n("Only when the system is idle"),
+            detail: i18n("Waits for you to stop typing and clicking.")
+        },
+        {
+            key: "checkForDefinitionsUpdate",
+            label: i18n("Update intelligence first"),
+            detail: i18n("Fetches new signatures before starting.")
+        }
     ]
 
     // ── reading Defender's answer ────────────────────────────────────────
     // The schedule is reported as nested objects whose field names are not
     // documented, so match by hint rather than by exact name.
     function box(key) {
-        var s = page.app.deep ? page.app.deep.scheduled_scan : null
-        return s ? s[key] : null
+        var s = page.app.deep ? page.app.deep.scheduled_scan : null;
+        return s ? s[key] : null;
     }
 
     function unwrap(value) {
-        if (value === null || value === undefined) return null
-        if (typeof value === "object" && value.hasOwnProperty("value")) return value.value
-        return value
+        if (value === null || value === undefined)
+            return null;
+        if (typeof value === "object" && value.hasOwnProperty("value"))
+            return value.value;
+        return value;
     }
 
     function field(obj, hints) {
-        if (!obj || typeof obj !== "object") return null
+        if (!obj || typeof obj !== "object")
+            return null;
         for (var key in obj) {
-            var lower = String(key).toLowerCase()
+            var lower = String(key).toLowerCase();
             for (var i = 0; i < hints.length; i++)
-                if (lower.indexOf(hints[i]) !== -1) return obj[key]
+                if (lower.indexOf(hints[i]) !== -1)
+                    return obj[key];
         }
-        return null
+        return null;
     }
 
     readonly property bool featureOn: String(page.unwrap(page.box("enabled"))) === "enabled"
@@ -65,62 +78,71 @@ Flickable {
     readonly property int weeklyMinutes: Number(page.field(page.unwrap(page.box("weeklyScanConfiguration")), ["time"]) || 0)
 
     function persistedFlag(key) {
-        var raw = page.unwrap(page.box(key))
-        return raw === true || String(raw) === "true" || String(raw) === "enabled"
+        var raw = page.unwrap(page.box(key));
+        return raw === true || String(raw) === "true" || String(raw) === "enabled";
     }
 
     function clock(minutes) {
-        var m = Math.max(0, Math.min(1439, Number(minutes) || 0))
-        var hh = Math.floor(m / 60)
-        var mm = m % 60
-        return (hh < 10 ? "0" : "") + hh + ":" + (mm < 10 ? "0" : "") + mm
+        var m = Math.max(0, Math.min(1439, Number(minutes) || 0));
+        var hh = Math.floor(m / 60);
+        var mm = m % 60;
+        return (hh < 10 ? "0" : "") + hh + ":" + (mm < 10 ? "0" : "") + mm;
     }
 
     function parseClock(text) {
-        var m = String(text).match(/^(\d{1,2}):(\d{2})$/)
-        if (!m) return -1
-        var h = Number(m[1]), mi = Number(m[2])
-        if (h > 23 || mi > 59) return -1
-        return h * 60 + mi
+        var m = String(text).match(/^(\d{1,2}):(\d{2})$/);
+        if (!m)
+            return -1;
+        var h = Number(m[1]), mi = Number(m[2]);
+        if (h > 23 || mi > 59)
+            return -1;
+        return h * 60 + mi;
     }
 
     function load() {
-        page.draftEnabled = page.featureOn
-        page.draftQuick = Math.max(0, Math.min(24, page.quickHours))
-        page.draftDay = Math.max(0, Math.min(8, page.weeklyDay))
-        page.draftTime = page.clock(page.weeklyMinutes)
-        var flags = ({})
+        page.draftEnabled = page.featureOn;
+        page.draftQuick = Math.max(0, Math.min(24, page.quickHours));
+        page.draftDay = Math.max(0, Math.min(8, page.weeklyDay));
+        page.draftTime = page.clock(page.weeklyMinutes);
+        var flags = ({});
         for (var i = 0; i < page.flagDefs.length; i++)
-            flags[page.flagDefs[i].key] = page.persistedFlag(page.flagDefs[i].key)
-        page.draftFlags = flags
-        page.edited = false
+            flags[page.flagDefs[i].key] = page.persistedFlag(page.flagDefs[i].key);
+        page.draftFlags = flags;
+        page.edited = false;
     }
 
     Component.onCompleted: load()
 
     Connections {
         target: page.app
-        function onDeepChanged() { if (!page.edited) page.load() }
+        function onDeepChanged() {
+            if (!page.edited)
+                page.load();
+        }
     }
 
     // ── applying ─────────────────────────────────────────────────────────
     readonly property int draftMinutes: page.parseClock(page.draftTime)
 
     readonly property var plan: {
-        var out = {}
-        if (page.draftEnabled !== page.featureOn) out.enabled = page.draftEnabled
-        if (page.draftQuick !== Math.max(0, Math.min(24, page.quickHours))) out.quickHours = page.draftQuick
+        var out = {};
+        if (page.draftEnabled !== page.featureOn)
+            out.enabled = page.draftEnabled;
+        if (page.draftQuick !== Math.max(0, Math.min(24, page.quickHours)))
+            out.quickHours = page.draftQuick;
         if (page.draftMinutes >= 0 && (page.draftDay !== page.weeklyDay || page.draftMinutes !== page.weeklyMinutes)) {
-            out.day = page.draftDay
-            out.minutes = page.draftMinutes
+            out.day = page.draftDay;
+            out.minutes = page.draftMinutes;
         }
-        var flags = ({})
+        var flags = ({});
         for (var i = 0; i < page.flagDefs.length; i++) {
-            var key = page.flagDefs[i].key
-            if (Boolean(page.draftFlags[key]) !== page.persistedFlag(key)) flags[key] = Boolean(page.draftFlags[key])
+            var key = page.flagDefs[i].key;
+            if (Boolean(page.draftFlags[key]) !== page.persistedFlag(key))
+                flags[key] = Boolean(page.draftFlags[key]);
         }
-        if (Object.keys(flags).length > 0) out.flags = flags
-        return out
+        if (Object.keys(flags).length > 0)
+            out.flags = flags;
+        return out;
     }
 
     readonly property bool valid: page.draftMinutes >= 0
@@ -128,27 +150,32 @@ Flickable {
     // Count what actually differs from Defender, not how many groups the plan
     // has, so three toggles read as three changes.
     readonly property int changeCount: {
-        var n = 0
-        if (page.draftEnabled !== page.featureOn) n++
-        if (page.draftQuick !== Math.max(0, Math.min(24, page.quickHours))) n++
-        if (page.draftMinutes >= 0 && (page.draftDay !== page.weeklyDay || page.draftMinutes !== page.weeklyMinutes)) n++
+        var n = 0;
+        if (page.draftEnabled !== page.featureOn)
+            n++;
+        if (page.draftQuick !== Math.max(0, Math.min(24, page.quickHours)))
+            n++;
+        if (page.draftMinutes >= 0 && (page.draftDay !== page.weeklyDay || page.draftMinutes !== page.weeklyMinutes))
+            n++;
         for (var i = 0; i < page.flagDefs.length; i++) {
-            var key = page.flagDefs[i].key
-            if (Boolean(page.draftFlags[key]) !== page.persistedFlag(key)) n++
+            var key = page.flagDefs[i].key;
+            if (Boolean(page.draftFlags[key]) !== page.persistedFlag(key))
+                n++;
         }
-        return n
+        return n;
     }
 
     readonly property bool dirty: page.changeCount > 0
 
     function apply() {
         if (!page.valid) {
-            page.app.toast = i18n("Use a time like 03:30")
-            return
+            page.app.toast = i18n("Use a time like 03:30");
+            return;
         }
-        if (!page.dirty) return
-        page.app.applyScheduledPlan(page.plan)
-        page.edited = false
+        if (!page.dirty)
+            return;
+        page.app.applyScheduledPlan(page.plan);
+        page.edited = false;
     }
 
     // ── UI ───────────────────────────────────────────────────────────────
@@ -158,7 +185,9 @@ Flickable {
         width: page.width - 48
         spacing: 0
 
-        Item { Layout.preferredHeight: 15 }
+        Item {
+            Layout.preferredHeight: 15
+        }
 
         RowLayout {
             spacing: 8
@@ -218,17 +247,15 @@ Flickable {
                     QQC2.Switch {
                         checked: page.draftEnabled
                         onToggled: {
-                            page.draftEnabled = checked
-                            page.edited = true
+                            page.draftEnabled = checked;
+                            page.edited = true;
                         }
                     }
                 }
 
                 Text {
                     Layout.fillWidth: true
-                    text: page.draftEnabled
-                          ? i18n("Scheduled scans will run once you save a schedule below.")
-                          : i18n("Off: nothing runs. Defender also hides any stored schedule while the feature is off, so the fields below read as empty until you turn it on.")
+                    text: page.draftEnabled ? i18n("Scheduled scans will run once you save a schedule below.") : i18n("Off: nothing runs. Defender also hides any stored schedule while the feature is off, so the fields below read as empty until you turn it on.")
                     color: page.t.dimmer
                     font.pixelSize: 11
                     wrapMode: Text.Wrap
@@ -250,15 +277,17 @@ Flickable {
 
             QQC2.ComboBox {
                 id: quickBox
+                leftPadding: 10
                 implicitHeight: 28
                 implicitWidth: 170
                 font.pixelSize: 12
                 model: 25
                 currentIndex: page.draftQuick
                 onActivated: {
-                    page.draftQuick = index
-                    if (!page.draftEnabled) page.draftEnabled = true
-                    page.edited = true
+                    page.draftQuick = index;
+                    if (!page.draftEnabled)
+                        page.draftEnabled = true;
+                    page.edited = true;
                 }
                 delegate: QQC2.ItemDelegate {
                     required property int index
@@ -300,17 +329,17 @@ Flickable {
 
             QQC2.ComboBox {
                 id: dayBox
+                leftPadding: 10
                 implicitHeight: 28
                 implicitWidth: 130
                 font.pixelSize: 12
-                model: [i18n("Never"), i18n("Sunday"), i18n("Monday"), i18n("Tuesday"),
-                        i18n("Wednesday"), i18n("Thursday"), i18n("Friday"), i18n("Saturday"),
-                        i18n("Every day")]
+                model: [i18n("Never"), i18n("Sunday"), i18n("Monday"), i18n("Tuesday"), i18n("Wednesday"), i18n("Thursday"), i18n("Friday"), i18n("Saturday"), i18n("Every day")]
                 currentIndex: page.draftDay
                 onActivated: {
-                    page.draftDay = index
-                    if (!page.draftEnabled) page.draftEnabled = true
-                    page.edited = true
+                    page.draftDay = index;
+                    if (!page.draftEnabled)
+                        page.draftEnabled = true;
+                    page.edited = true;
                 }
             }
 
@@ -323,8 +352,8 @@ Flickable {
                 inputMask: "99:99"
                 horizontalAlignment: Text.AlignHCenter
                 onTextEdited: {
-                    page.draftTime = text
-                    page.edited = true
+                    page.draftTime = text;
+                    page.edited = true;
                 }
                 background: Rectangle {
                     color: "#131313"
@@ -389,14 +418,16 @@ Flickable {
                 QQC2.Switch {
                     checked: Boolean(page.draftFlags[modelData.key])
                     onToggled: {
-                        if (checked === Boolean(page.draftFlags[modelData.key])) return
+                        if (checked === Boolean(page.draftFlags[modelData.key]))
+                            return;
                         // Replacing the object is what re-runs the bindings that
                         // read it; mutating it in place would not notify.
-                        var flags = {}
-                        for (var key in page.draftFlags) flags[key] = page.draftFlags[key]
-                        flags[modelData.key] = checked
-                        page.draftFlags = flags
-                        page.edited = true
+                        var flags = {};
+                        for (var key in page.draftFlags)
+                            flags[key] = page.draftFlags[key];
+                        flags[modelData.key] = checked;
+                        page.draftFlags = flags;
+                        page.edited = true;
                     }
                 }
             }
@@ -421,9 +452,7 @@ Flickable {
 
                 Text {
                     Layout.fillWidth: true
-                    text: page.dirty
-                          ? i18np("1 change ready", "%1 changes ready", page.changeCount)
-                          : i18n("Nothing changed")
+                    text: page.dirty ? i18np("1 change ready", "%1 changes ready", page.changeCount) : i18n("Nothing changed")
                     color: page.dirty ? page.t.text : page.t.dimmer
                     font.pixelSize: 11
                     wrapMode: Text.Wrap
@@ -479,6 +508,8 @@ Flickable {
             }
         }
 
-        Item { Layout.fillHeight: true }
+        Item {
+            Layout.fillHeight: true
+        }
     }
 }

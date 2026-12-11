@@ -48,6 +48,27 @@ PlasmoidItem {
     // Pinned keeps the popup open while a polkit prompt steals focus, which is
     // what happens as soon as an action needs root.
     property bool pinned: false
+    // A privileged command holds the pin for its lifetime and releases it
+    // afterwards, unless the popup was pinned by hand in the meantime.
+    property int pinHolds: 0
+    property bool pinBeforeHold: false
+    property bool pinOverridden: false
+
+    function pinHold() {
+        if (root.pinHolds === 0) {
+            root.pinBeforeHold = root.pinned
+            root.pinOverridden = false
+            root.pinned = true
+        }
+        root.pinHolds++
+    }
+
+    function pinRelease() {
+        root.pinHolds--
+        if (root.pinHolds > 0) return
+        root.pinHolds = 0
+        if (!root.pinOverridden) root.pinned = root.pinBeforeHold
+    }
 
     property bool lastRtpState: Plasmoid.configuration.lastRtpState
     property string toast: ""
@@ -369,7 +390,11 @@ PlasmoidItem {
     }
 
     function runPrivileged(args, callback) {
-        root.runLong("pkexec " + root.q(root.mdatpPath) + " " + args, 180000, callback);
+        root.pinHold();
+        root.runLong("pkexec " + root.q(root.mdatpPath) + " " + args, 180000, function (out, code, err) {
+            root.pinRelease();
+            if (callback) callback(out, code, err);
+        });
     }
 
     // ── lifecycle ────────────────────────────────────────────────────────
@@ -771,7 +796,9 @@ PlasmoidItem {
     function applyScheduledPlan(plan) {
         var script = root.scheduledScript([plan])
         if (script === "") return
+        root.pinHold();
         root.runLong("pkexec " + root.q("/bin/bash") + " -c " + root.q(script), 180000, function (out, code, err) {
+            root.pinRelease();
             if (code !== 0) {
                 root.toast = String(err || out).trim() || i18n("Defender refused the change")
                 toastTimer.restart()
@@ -1048,6 +1075,7 @@ PlasmoidItem {
 
     function togglePinned() {
         root.pinned = !root.pinned;
+        if (root.pinHolds > 0) root.pinOverridden = true;
     }
 
     function setPage(page) {

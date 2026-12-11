@@ -452,6 +452,7 @@ Item {
 
                         QQC2.ComboBox {
                             id: kindBox
+                            leftPadding: 10
                             Layout.preferredWidth: 110
                             implicitHeight: 26
                             font.pixelSize: 12
@@ -509,6 +510,7 @@ Item {
 
                         QQC2.ComboBox {
                             id: scopeBox
+                            leftPadding: 10
                             Layout.preferredWidth: 150
                             implicitHeight: 26
                             font.pixelSize: 12

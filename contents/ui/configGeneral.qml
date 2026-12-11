@@ -53,6 +53,7 @@ Kirigami.FormLayout {
         }
 
         QQC2.ComboBox {
+            leftPadding: 10
             id: scopeCombo
             Kirigami.FormData.label: i18n("Default exclusion scope:")
             model: [i18n("Antivirus only"), i18n("Everything (incl. EDR)")]
