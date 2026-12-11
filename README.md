@@ -10,22 +10,27 @@ the Windows Security layout — dark, left rail, status tiles.
 
 ![Widget design](design/mockup.png)
 
+*Design mockup from before the implementation. The shipped widget is 560 px wide
+and adds a pin, a Scans page and plain-word exclusion scopes; real screenshots
+will replace this once the look is signed off.*
+
 ## What it does
 
 | Page | What you get |
 |---|---|
 | **Overview** | Status hero, four state tiles (real-time protection, security intelligence, last scan, quarantine), quick actions, the last three events |
 | **Activity** | Protection history grouped by day, search, type filters, 24 h / 7 d / 30 d / all-time range, CSV or JSON export |
-| **Scans** | Scheduled scans: on/off, quick-scan interval, weekly day and time, and the four behaviour switches — edited as a draft and written in one privileged batch |
+| **Scans** | Scheduled scans: on/off, quick-scan interval, weekly day and time, and three behaviour switches — edited as a draft and written in one privileged batch |
 | **Quarantine** | Every detected item with type, detection time and threat id; delete, restore to a folder, allow a threat; allowed-threat list |
-| **Exclusions** | The full exclusion list grouped and filtered, scope and origin chips, add and remove local exclusions, warning about global scope |
+| **Exclusions** | The full exclusion list grouped and filtered, scope (`antivirus` or `antivirus + EDR`) and origin chips, add and remove local exclusions |
 | **Config** | Every effective setting with its value and origin (local, portal or default), and a live toggle for real-time protection |
 
 The panel icon is a status-coloured shield with a quarantine count badge:
 green protected, amber attention, red threats, grey stopped.
 
-The pin at the top right keeps the popup open when it loses focus, which is
-what happens the moment a polkit password prompt appears.
+The pin at the top right keeps the popup open when it loses focus. Every
+privileged action pins it for you while the password prompt is up, so the page
+you were on survives the dialog, and releases it afterwards.
 
 Notifications fire when a threat is detected or quarantined, when real-time
 protection is turned off, and when security intelligence is more than three days
@@ -68,6 +73,9 @@ daemon, a sudoers rule or a polkit policy. Instead:
   quarantined file, allowing a threat, adding or removing an exclusion, toggling
   real-time protection or scheduled scans. The dialog shows the exact `mdatp`
   invocation that will run.
+- **Saving the Scans page counts as one action.** Every changed setting is sent
+  in a single `pkexec` call (`mdatp … && mdatp …`), so five edits cost one
+  password prompt, and the batch stops at the first command Defender refuses.
 - **Reading status, quarantine, scan history and configuration needs no
   privileges**, so the overview, notifications and activity keep working without
   any prompt.
@@ -94,7 +102,8 @@ Right-click the widget → *Configure*:
 - refresh interval (10–600 s, default 30 s)
 - history retention (7–365 days)
 - notifications: threats, protection off, stale definitions
-- default exclusion scope (`epp` or `global`)
+- default exclusion scope (*antivirus* or *antivirus + EDR*; `epp` and `global`
+  on the command line)
 - panel badge on or off
 
 ## How it works
@@ -104,8 +113,10 @@ contents/scripts/collect.sh   one JSON document: health, scheduled scan, threats
                               quarantine, scan history, allowed threats
 contents/scripts/history.sh   activity log: append with de-duplication, list,
                               export, clear
-contents/ui/main.qml          data engine, polling, actions, notifications
-contents/ui/*Page.qml         the five pages
+contents/ui/main.qml          polling, actions, notifications, history
+contents/ui/CommandRunner.qml  one command at a time through the exec engine
+contents/ui/*Page.qml         the six pages
+contents/ui/Combo.qml         combo box that the Plasma style cannot reposition
 ```
 
 `collect.sh` runs `mdatp` with `--output json`, merges the results and never
@@ -126,8 +137,12 @@ page additionally asks for `--deep`, which pulls the per-section
   one does not open the widget — Plasma does not hand a plasmoid the
   notification's invoked signal.
 - **Scheduled scans are a preview feature** in Defender (`mdatp config
-  scheduled-scan`, `[PREVIEW]`). The toggle disappears into a no-op on builds
-  without it.
+  scheduled-scan`, `[PREVIEW]`). The page is useless on a build without it, and
+  Defender reports no schedule at all while the feature is switched off, so the
+  fields read empty until you enable it.
+- **Switching the feature on is not enough.** Defender schedules nothing until an
+  interval or a day and time is saved alongside it; the page says so, and picking
+  a schedule turns the feature on for that save.
 - **The activity list starts when you install the widget.** Defender's own
   history is recovered, but anything that happened before — and is no longer in
   `threat list` or `scan list` — was never recorded.
