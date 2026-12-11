@@ -16,13 +16,6 @@ Flickable {
 
     QQC2.ScrollBar.vertical: QQC2.ScrollBar { }
 
-    function eventIcon(kind, status) {
-        if (kind === "threat") return "dialog-error"
-        if (kind === "protection") return status === "warn" ? "dialog-warning" : "security-high"
-        if (kind === "update") return "arrow-down"
-        if (kind === "scan") return status === "bad" ? "dialog-error" : (status === "warn" ? "dialog-warning" : "dialog-ok")
-        return "configure"
-    }
 
     readonly property var lastScan: (page.app.scanItems.length > 0) ? page.app.scanItems[0] : null
     readonly property int lastScanThreats: page.lastScan && page.lastScan.threats ? page.lastScan.threats.length : 0
@@ -251,7 +244,7 @@ Flickable {
                 EventRow {
                     Layout.fillWidth: true
                     t: page.t
-                    icon: page.eventIcon(page.app.activity[index].kind, page.app.activity[index].status)
+                    icon: page.app.eventIcon(page.app.activity[index].kind, page.app.activity[index].status)
                     title: page.app.activity[index].title
                     detail: page.app.activity[index].detail
                     time: page.app.fmtDay(page.app.activity[index].ts) === i18n("Today")

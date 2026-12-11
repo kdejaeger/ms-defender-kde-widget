@@ -14,17 +14,6 @@ Item {
     property int rangeDays: 7
     property var model: []
 
-    function iconFor(kind, status) {
-        if (kind === "threat")
-            return "dialog-error";
-        if (kind === "protection")
-            return status === "warn" ? "dialog-warning" : "security-high";
-        if (kind === "update")
-            return "arrow-down";
-        if (kind === "scan")
-            return status === "bad" ? "dialog-error" : (status === "warn" ? "dialog-warning" : "dialog-ok");
-        return "configure";
-    }
 
     function matches(event) {
         if (page.kind !== "all" && event.kind !== page.kind)
@@ -253,7 +242,7 @@ Item {
                     anchors.leftMargin: 17
                     anchors.rightMargin: 17
                     t: page.t
-                    icon: modelData.header ? "" : page.iconFor(modelData.event.kind, modelData.event.status)
+                    icon: modelData.header ? "" : page.app.eventIcon(modelData.event.kind, modelData.event.status)
                     title: modelData.header ? "" : modelData.event.title
                     detail: modelData.header ? "" : modelData.event.detail
                     time: modelData.header ? "" : page.app.fmtTime(modelData.event.ts)

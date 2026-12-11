@@ -243,6 +243,20 @@ PlasmoidItem {
         return Number(n).toLocaleString(Qt.locale(), 'f', 0);
     }
 
+    // Status icon for one activity entry; the pages share this instead of
+    // carrying a copy each.
+    function eventIcon(kind, status) {
+        if (kind === "threat")
+            return "dialog-error";
+        if (kind === "protection")
+            return status === "warn" ? "dialog-warning" : "security-high";
+        if (kind === "update")
+            return "arrow-down";
+        if (kind === "scan")
+            return status === "bad" ? "dialog-error" : (status === "warn" ? "dialog-warning" : "dialog-ok");
+        return "configure";
+    }
+
     function statusWord(state) {
         switch (state) {
         case "succeeded":
@@ -260,67 +274,10 @@ PlasmoidItem {
 
     // ── command plumbing ─────────────────────────────────────────────────
     // One queue for the short calls so a refresh can never overlap itself, and
-    // a second source for long jobs (scans, pkexec) so the poll keeps running
+    // a second runner for long jobs (scans, pkexec) so the poll keeps running
     // while a full scan takes an hour.
-    Plasma5Support.DataSource {
-        id: exec
-        engine: "executable"
-        connectedSources: []
-        property string activeSource: ""
-        property var activeCallback: null
-
-        onNewData: (source, data) => {
-            if (source !== activeSource || data["exit code"] === undefined)
-                return;
-            var callback = activeCallback;
-            var stdout = data["stdout"] || "";
-            var stderr = data["stderr"] || "";
-            var code = Number(data["exit code"]);
-            activeSource = "";
-            activeCallback = null;
-            disconnectSource(source);
-            Qt.callLater(function () {
-                if (callback)
-                    callback(stdout, code, stderr);
-            });
-        }
-
-        function start(cmd, callback) {
-            activeSource = cmd;
-            activeCallback = callback;
-            connectSource(cmd);
-        }
-    }
-
-    Plasma5Support.DataSource {
-        id: execLong
-        engine: "executable"
-        connectedSources: []
-        property string activeSource: ""
-        property var activeCallback: null
-
-        onNewData: (source, data) => {
-            if (source !== activeSource || data["exit code"] === undefined)
-                return;
-            var callback = activeCallback;
-            var stdout = data["stdout"] || "";
-            var stderr = data["stderr"] || "";
-            var code = Number(data["exit code"]);
-            activeSource = "";
-            activeCallback = null;
-            disconnectSource(source);
-            Qt.callLater(function () {
-                if (callback)
-                    callback(stdout, code, stderr);
-            });
-        }
-
-        function start(cmd, callback) {
-            activeSource = cmd;
-            activeCallback = callback;
-            connectSource(cmd);
-        }
-    }
+    CommandRunner { id: exec }
+    CommandRunner { id: execLong }
 
     property var queue: []
     property bool queueBusy: false
@@ -341,7 +298,7 @@ PlasmoidItem {
             var job = root.activeJob;
             root.activeJob = null;
             root.queueBusy = false;
-            exec.disconnectSource(job.cmd);
+            exec.cancel();
             if (job.callback)
                 job.callback("", 124, "Command timed out");
             root.pumpQueue();

@@ -26,6 +26,10 @@ Flickable {
 
     QQC2.ScrollBar.vertical: QQC2.ScrollBar {}
 
+    readonly property var dayNames: [i18n("Never"), i18n("Sunday"), i18n("Monday"),
+                                     i18n("Tuesday"), i18n("Wednesday"), i18n("Thursday"),
+                                     i18n("Friday"), i18n("Saturday"), i18n("Every day")]
+
     readonly property var flagDefs: [
         {
             key: "lowPriority",
@@ -187,11 +191,8 @@ Flickable {
             parts.push(page.plan.quickHours === 0
                         ? i18n("quick scan never")
                         : i18np("quick scan every hour", "quick scan every %1 hours", page.plan.quickHours));
-        if (page.plan.day !== undefined) {
-            var days = [i18n("never"), i18n("Sunday"), i18n("Monday"), i18n("Tuesday"), i18n("Wednesday"),
-                        i18n("Thursday"), i18n("Friday"), i18n("Saturday"), i18n("every day")];
-            parts.push(i18n("weekly scan %1 at %2", days[page.plan.day], page.clock(page.plan.minutes)));
-        }
+        if (page.plan.day !== undefined)
+            parts.push(i18n("weekly scan %1 at %2", page.dayNames[page.plan.day], page.clock(page.plan.minutes)));
         if (page.plan.flags) {
             for (var i = 0; i < page.flagDefs.length; i++) {
                 var key = page.flagDefs[i].key;
@@ -348,9 +349,7 @@ Flickable {
                 id: dayBox
                 implicitWidth: 130
                 currentIndex: page.draftDay
-                model: [i18n("Never"), i18n("Sunday"), i18n("Monday"), i18n("Tuesday"),
-                        i18n("Wednesday"), i18n("Thursday"), i18n("Friday"), i18n("Saturday"),
-                        i18n("Every day")]
+                model: page.dayNames
                 onActivated: function (index) {
                     page.draftDay = index;
                     if (!page.draftEnabled) page.draftEnabled = true;
