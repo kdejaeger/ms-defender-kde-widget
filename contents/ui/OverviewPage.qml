@@ -30,7 +30,7 @@ Flickable {
     ColumnLayout {
         id: content
         x: 17
-        width: page.width - 34
+        width: page.width - 48
         spacing: 0
 
         Item { Layout.preferredHeight: 15 }
