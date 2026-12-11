@@ -8,11 +8,19 @@ Microsoft ships no graphical front end for `mdatp`, and Defender keeps no local
 event log. This widget reads the CLI, records what it observes, and shows it in
 the Windows Security layout — dark, left rail, status tiles.
 
-![Widget design](design/mockup.png)
+![Overview](screenshots/msdefender-overview.png)
 
-*Design mockup from before the implementation. The shipped widget is 560 px wide
-and adds a pin, a Scans page and plain-word exclusion scopes; real screenshots
-will replace this once the look is signed off.*
+*Overview — status, the four state tiles and the last three events. The pin at
+the top right keeps the popup open through a password prompt.*
+
+| | |
+|---|---|
+| ![Protection history](screenshots/msdefender-activity.png) | ![Scheduled scans](screenshots/msdefender-scans.png) |
+| **Activity** — searchable history, grouped by day | **Scans** — schedule and behaviour, saved in one batch |
+| ![Exclusions](screenshots/msdefender-exclusions.png) | ![Configuration](screenshots/msdefender-config.png) |
+| **Exclusions** — scope and origin for every path | **Config** — every effective value and who set it |
+| ![Quarantine](screenshots/msdefender-quarantine.png) | ![Settings](screenshots/msdefender-settings.png) |
+| **Quarantine** — an empty list is good news | **Settings** — refresh, retention, notifications |
 
 ## What it does
 
@@ -156,7 +164,8 @@ rm -rf ~/.local/state/ms-defender-widget
 
 ## License
 
-MIT — see [LICENSE](LICENSE).
+MIT — see [LICENSE](LICENSE). The design mockup this was built from lives in
+`design/`.
 
 Not affiliated with, endorsed by, or supported by Microsoft. "Microsoft
 Defender" is a trademark of Microsoft Corporation. The widget only reads state
