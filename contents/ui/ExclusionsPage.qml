@@ -95,7 +95,7 @@ Item {
             if (v === "epp")
                 out.push(i18n("antivirus"));
             else if (v === "global")
-                out.push(i18n("everything"));
+                out.push(i18n("antivirus + EDR"));
             else if (v !== "")
                 out.push(v);
         }
@@ -325,7 +325,7 @@ Item {
                 Layout.rightMargin: 17
                 Layout.topMargin: 5
                 Layout.fillWidth: true
-                text: i18n("antivirus: scans and behaviour monitoring skip the path, EDR still reports on it.   everything: EDR stops seeing it too.")
+                text: i18n("antivirus: scans and behaviour monitoring skip the path, EDR still reports on it. antivirus + EDR: the sensor stops seeing the path as well, so no alerts will ever fire for it.")
                 color: page.t.dimmer
                 font.pixelSize: 11
                 wrapMode: Text.Wrap
