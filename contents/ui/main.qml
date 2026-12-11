@@ -793,7 +793,7 @@ PlasmoidItem {
         return commands.join(" && ")
     }
 
-    function applyScheduledPlan(plan) {
+    function applyScheduledPlan(plan, summary) {
         var script = root.scheduledScript([plan])
         if (script === "") return
         root.pinHold();
@@ -806,7 +806,7 @@ PlasmoidItem {
             }
             root.toast = i18n("Scheduled scans saved")
             toastTimer.restart()
-            root.logAction(i18n("Scheduled scans changed"), script, "ok")
+            root.logAction(i18n("Scheduled scans changed"), summary || "", "ok")
             root.refresh(true)
         })
     }

@@ -52,13 +52,15 @@ Kirigami.FormLayout {
             }
         }
 
-        QQC2.ComboBox {
+        Combo {
             id: scopeCombo
-            leftPadding: 12
             Kirigami.FormData.label: i18n("Default exclusion scope:")
-            model: [i18n("Antivirus only"), i18n("Everything (incl. EDR)")]
+            implicitWidth: 230
             currentIndex: page.cfg_defaultScope === "global" ? 1 : 0
-            onActivated: page.cfg_defaultScope = currentIndex === 1 ? "global" : "epp"
+            model: [i18n("Antivirus only"), i18n("Everything (incl. EDR)")]
+            onActivated: function (index) {
+                page.cfg_defaultScope = index === 1 ? "global" : "epp";
+            }
         }
 
         Item {

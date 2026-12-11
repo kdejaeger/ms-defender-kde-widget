@@ -174,8 +174,32 @@ Flickable {
         }
         if (!page.dirty)
             return;
-        page.app.applyScheduledPlan(page.plan);
+        page.app.applyScheduledPlan(page.plan, page.summary());
         page.edited = false;
+    }
+
+    // What the activity list should say, instead of the raw mdatp command line.
+    function summary() {
+        var parts = [];
+        if (page.plan.enabled !== undefined)
+            parts.push(page.plan.enabled ? i18n("switched on") : i18n("switched off"));
+        if (page.plan.quickHours !== undefined)
+            parts.push(page.plan.quickHours === 0
+                        ? i18n("quick scan never")
+                        : i18np("quick scan every hour", "quick scan every %1 hours", page.plan.quickHours));
+        if (page.plan.day !== undefined) {
+            var days = [i18n("never"), i18n("Sunday"), i18n("Monday"), i18n("Tuesday"), i18n("Wednesday"),
+                        i18n("Thursday"), i18n("Friday"), i18n("Saturday"), i18n("every day")];
+            parts.push(i18n("weekly scan %1 at %2", days[page.plan.day], page.clock(page.plan.minutes)));
+        }
+        if (page.plan.flags) {
+            for (var i = 0; i < page.flagDefs.length; i++) {
+                var key = page.flagDefs[i].key;
+                if (page.plan.flags[key] !== undefined)
+                    parts.push(page.flagDefs[i].label);
+            }
+        }
+        return parts.join(" · ");
     }
 
     // ── UI ───────────────────────────────────────────────────────────────
@@ -275,27 +299,20 @@ Flickable {
                 font.pixelSize: 12
             }
 
-            QQC2.ComboBox {
+            Combo {
                 id: quickBox
-                leftPadding: 12
-                implicitHeight: 28
                 implicitWidth: 170
-                font.pixelSize: 12
-                model: 25
                 currentIndex: page.draftQuick
-                onActivated: {
+                model: {
+                    var labels = [i18n("Never")];
+                    for (var h = 1; h <= 24; h++) labels.push(i18np("Every hour", "Every %1 hours", h));
+                    return labels;
+                }
+                onActivated: function (index) {
                     page.draftQuick = index;
-                    if (!page.draftEnabled)
-                        page.draftEnabled = true;
+                    if (!page.draftEnabled) page.draftEnabled = true;
                     page.edited = true;
                 }
-                delegate: QQC2.ItemDelegate {
-                    required property int index
-                    width: quickBox.width
-                    text: index === 0 ? i18n("Never") : i18np("Every hour", "Every %1 hours", index)
-                    highlighted: quickBox.highlightedIndex === index
-                }
-                displayText: currentIndex === 0 ? i18n("Never") : i18np("Every hour", "Every %1 hours", currentIndex)
             }
         }
 
@@ -327,18 +344,16 @@ Flickable {
                 font.pixelSize: 12
             }
 
-            QQC2.ComboBox {
+            Combo {
                 id: dayBox
-                leftPadding: 12
-                implicitHeight: 28
                 implicitWidth: 130
-                font.pixelSize: 12
-                model: [i18n("Never"), i18n("Sunday"), i18n("Monday"), i18n("Tuesday"), i18n("Wednesday"), i18n("Thursday"), i18n("Friday"), i18n("Saturday"), i18n("Every day")]
                 currentIndex: page.draftDay
-                onActivated: {
+                model: [i18n("Never"), i18n("Sunday"), i18n("Monday"), i18n("Tuesday"),
+                        i18n("Wednesday"), i18n("Thursday"), i18n("Friday"), i18n("Saturday"),
+                        i18n("Every day")]
+                onActivated: function (index) {
                     page.draftDay = index;
-                    if (!page.draftEnabled)
-                        page.draftEnabled = true;
+                    if (!page.draftEnabled) page.draftEnabled = true;
                     page.edited = true;
                 }
             }

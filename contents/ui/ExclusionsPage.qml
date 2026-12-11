@@ -450,31 +450,16 @@ Item {
                         Layout.fillWidth: true
                         spacing: 7
 
-                        QQC2.ComboBox {
+                        Combo {
                             id: kindBox
-                            leftPadding: 12
-                            Layout.preferredWidth: 110
-                            implicitHeight: 26
-                            font.pixelSize: 12
+                            implicitWidth: 110
                             textRole: "label"
                             valueRole: "id"
                             model: [
-                                {
-                                    id: "folder",
-                                    label: i18n("Folder")
-                                },
-                                {
-                                    id: "file",
-                                    label: i18n("File")
-                                },
-                                {
-                                    id: "process",
-                                    label: i18n("Process")
-                                },
-                                {
-                                    id: "extension",
-                                    label: i18n("Extension")
-                                }
+                                { id: "folder", label: i18n("Folder") },
+                                { id: "file", label: i18n("File") },
+                                { id: "process", label: i18n("Process") },
+                                { id: "extension", label: i18n("Extension") }
                             ]
                             onActivated: page.addKind = currentValue
                         }
@@ -508,26 +493,17 @@ Item {
                         Layout.fillWidth: true
                         spacing: 7
 
-                        QQC2.ComboBox {
+                        Combo {
                             id: scopeBox
-                            leftPadding: 12
-                            Layout.preferredWidth: 150
-                            implicitHeight: 26
-                            font.pixelSize: 12
+                            implicitWidth: 170
                             enabled: page.addKind !== "extension"
                             textRole: "label"
                             valueRole: "id"
+                            currentIndex: page.addScope === "global" ? 1 : 0
                             model: [
-                                {
-                                    id: "epp",
-                                    label: i18n("Antivirus only")
-                                },
-                                {
-                                    id: "global",
-                                    label: i18n("Everything (incl. EDR)")
-                                }
+                                { id: "epp", label: i18n("Antivirus only") },
+                                { id: "global", label: i18n("Everything (incl. EDR)") }
                             ]
-                            Component.onCompleted: currentIndex = page.addScope === "global" ? 1 : 0
                             onActivated: page.addScope = currentValue
                         }
 
