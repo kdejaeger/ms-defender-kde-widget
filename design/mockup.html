@@ -1,0 +1,740 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Microsoft Defender for KDE — mockups</title>
+<style>
+  :root {
+    --bg: #000;
+    --rail: #0d0d0d;
+    --line: #242424;
+    --card: #101010;
+    --text: #fff;
+    --dim: #9a9a9a;
+    --dimmer: #767676;
+    --green: #6ccb5f;
+    --amber: #f0c65b;
+    --red: #ff8a8a;
+    --link: #4cc2ff;
+    --accent: #0f6cbd;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  ::selection { background: transparent; }
+  html { background: #141414; }
+  body {
+    font-family: "Segoe UI", "Inter", "Noto Sans", system-ui, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    user-select: none;
+    color: var(--text);
+    padding: 28px 28px 40px;
+    background: #141414;
+  }
+  .sheet-title { font-size: 15px; font-weight: 600; color: #d8d8d8; margin-bottom: 4px; }
+  .sheet-sub { font-size: 12px; color: #8a8a8a; margin-bottom: 22px; }
+
+  .grid { display: flex; flex-wrap: wrap; gap: 24px; align-items: flex-start; }
+
+  .frame {
+    width: 480px; height: 652px; border-radius: 10px; overflow: hidden;
+    background: var(--bg); display: flex;
+    box-shadow: 0 10px 34px rgba(0,0,0,.55), 0 0 0 1px #2a2a2a;
+    position: relative;
+  }
+  figcaption {
+    font-size: 11.5px; color: #909090; margin-top: 8px; letter-spacing: .2px;
+  }
+  figcaption b { color: #d0d0d0; font-weight: 600; }
+
+  /* ---------- rail ---------- */
+  .rail {
+    width: 134px; flex: 0 0 134px; background: var(--rail);
+    border-right: 1px solid #1c1c1c; padding: 12px 8px 10px;
+    display: flex; flex-direction: column;
+  }
+  .brand { display: flex; align-items: center; gap: 7px; padding: 2px 6px 14px; }
+  .brand svg { width: 17px; height: 17px; color: var(--green); }
+  .brand span { font-size: 12px; font-weight: 600; letter-spacing: -.1px; }
+
+  nav { display: flex; flex-direction: column; gap: 2px; }
+  .nav-item {
+    display: flex; align-items: center; gap: 8px; height: 32px; padding: 0 8px;
+    border-radius: 5px; font-size: 12px; color: #c6c6c6; position: relative;
+  }
+  .nav-item svg { width: 15px; height: 15px; flex: 0 0 15px; opacity: .85; }
+  .nav-item.active { background: #262626; color: #fff; font-weight: 500; }
+  .nav-item.active::before {
+    content: ""; position: absolute; left: -8px; top: 8px; bottom: 8px;
+    width: 2.5px; border-radius: 2px; background: #fff;
+  }
+  .nav-item .count {
+    margin-left: auto; font-size: 10px; background: #33201f; color: var(--red);
+    border-radius: 8px; padding: 1px 5px; font-weight: 600;
+  }
+  .rail-foot { margin-top: auto; padding: 8px 8px 2px; font-size: 10px; color: #6d6d6d; line-height: 1.5; }
+  .rail-foot b { color: #9c9c9c; font-weight: 500; display: block; }
+
+  /* ---------- page ---------- */
+  .page { flex: 1; padding: 15px 17px 0; display: flex; flex-direction: column; min-width: 0; }
+  .page-scroll { flex: 1; overflow: hidden; padding-bottom: 8px; }
+
+  h1 { font-size: 18px; font-weight: 600; letter-spacing: -.25px; }
+  .h1-row { display: flex; align-items: center; gap: 8px; }
+  .h1-row svg { width: 17px; height: 17px; color: var(--green); }
+  .sub { font-size: 11.5px; color: var(--dim); line-height: 1.45; margin-top: 4px; }
+  .rule { height: 1px; background: #222; margin: 10px 0; }
+
+  .sect { display: flex; align-items: center; gap: 6px; font-size: 11.5px; font-weight: 600; color: #e6e6e6; margin-bottom: 7px; }
+  .sect svg { width: 13px; height: 13px; opacity: .7; }
+  .sect .link { margin-left: auto; }
+
+  .link { color: var(--link); font-size: 11.5px; font-weight: 400; }
+  .link.dim { color: #8fb8d4; }
+
+  /* ---------- hero ---------- */
+  .hero { display: flex; gap: 11px; align-items: flex-start; }
+  .hero-shield { width: 34px; height: 34px; flex: 0 0 34px; color: var(--green); }
+  .hero h2 { font-size: 14px; font-weight: 600; }
+  .hero p { font-size: 11.5px; color: var(--dim); line-height: 1.45; margin-top: 2px; }
+
+  /* ---------- tiles ---------- */
+  .tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .tile {
+    border: 1px solid #262626; border-radius: 6px; background: var(--card);
+    padding: 8px 10px 9px; min-height: 80px;
+  }
+  .tile-top { display: flex; align-items: center; gap: 7px; }
+  .tile-top svg { width: 16px; height: 16px; flex: 0 0 16px; }
+  .tile-top .label { font-size: 11.5px; font-weight: 600; }
+  .tile-state { display: flex; align-items: center; gap: 4px; font-size: 10.5px; font-weight: 500; margin-top: 5px; }
+  .tile-state svg { width: 11px; height: 11px; }
+  .tile-detail { font-size: 10.5px; color: var(--dimmer); line-height: 1.4; margin-top: 3px; }
+  .ok { color: var(--green); }
+  .warn { color: var(--amber); }
+  .bad { color: var(--red); }
+
+  /* ---------- buttons ---------- */
+  .btn-row { display: flex; gap: 7px; flex-wrap: wrap; }
+  .btn {
+    height: 27px; padding: 0 12px; border-radius: 4px; font-size: 11.5px;
+    background: #2c2c2c; border: 1px solid #3a3a3a; color: #fff;
+    display: inline-flex; align-items: center; gap: 6px; white-space: nowrap;
+  }
+  .btn svg { width: 12px; height: 12px; }
+  .btn.primary { background: var(--accent); border-color: var(--accent); }
+  .btn.ghost { background: transparent; border-color: #333; color: #cfcfcf; }
+  .btn.danger { background: #3a1c1c; border-color: #562525; color: #ffb3b3; }
+  .btn.sm { height: 22px; padding: 0 8px; font-size: 10.5px; border-radius: 3px; }
+
+  /* ---------- rows ---------- */
+  .row { display: flex; align-items: center; gap: 9px; padding: 6px 0; border-bottom: 1px solid #171717; }
+  .row:last-child { border-bottom: 0; }
+  .row > svg { width: 14px; height: 14px; flex: 0 0 14px; }
+  .row-main { flex: 1; min-width: 0; }
+  .row-title { font-size: 11.5px; color: #ececec; }
+  .row-title b { font-weight: 600; }
+  .row-detail { font-size: 10.5px; color: #858585; margin-top: 1px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .row-time { font-size: 10.5px; color: #6f6f6f; white-space: nowrap; }
+
+  .daylabel { font-size: 10px; text-transform: uppercase; letter-spacing: .7px; color: #6a6a6a; margin: 10px 0 2px; }
+
+  /* ---------- chips ---------- */
+  .chip {
+    display: inline-flex; align-items: center; height: 18px; padding: 0 7px;
+    border-radius: 9px; font-size: 10px; font-weight: 500; letter-spacing: .1px;
+  }
+  .chip.green { background: #17301a; color: #86d97a; }
+  .chip.amber { background: #322709; color: #eac766; }
+  .chip.red { background: #341a1a; color: #ff9d9d; }
+  .chip.gray { background: #232323; color: #bdbdbd; }
+  .chip.blue { background: #10293a; color: #6fc3ef; }
+  .chip.lock::before { content: "🔒"; font-size: 8px; margin-right: 3px; }
+  .chips { display: flex; gap: 5px; }
+
+  .filters { display: flex; gap: 5px; margin-top: 8px; flex-wrap: wrap; }
+  .filter {
+    height: 22px; padding: 0 9px; border-radius: 11px; font-size: 10.5px;
+    background: #1b1b1b; border: 1px solid #2c2c2c; color: #b9b9b9;
+    display: inline-flex; align-items: center; gap: 4px;
+  }
+  .filter.on { background: #2f2f2f; border-color: #454545; color: #fff; }
+
+  .search {
+    display: flex; align-items: center; gap: 6px; height: 27px; padding: 0 8px;
+    background: #131313; border: 1px solid #272727; border-radius: 4px;
+    color: #6e6e6e; font-size: 11px; margin-top: 9px;
+  }
+  .search svg { width: 12px; height: 12px; }
+
+  /* ---------- table ---------- */
+  .thead, .trow { display: grid; grid-template-columns: 1fr 96px 66px; gap: 8px; align-items: center; }
+  .thead { font-size: 9.5px; text-transform: uppercase; letter-spacing: .6px; color: #6a6a6a; padding: 5px 0; border-bottom: 1px solid #222; }
+  .trow { font-size: 11px; padding: 5.5px 0; border-bottom: 1px solid #141414; }
+  .trow .val { color: #d4d4d4; font-variant-numeric: tabular-nums; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .trow .key { color: #ececec; }
+  .trow .src { text-align: left; }
+
+  /* ---------- notice ---------- */
+  .notice {
+    display: flex; gap: 8px; padding: 8px 9px; border-radius: 5px;
+    background: #191919; border: 1px solid #2a2a2a; font-size: 10.5px;
+    color: #a8a8a8; line-height: 1.45;
+  }
+  .notice svg { width: 13px; height: 13px; flex: 0 0 13px; margin-top: 1px; }
+  .notice b { color: #dcdcdc; font-weight: 600; }
+  .notice.warnbox { background: #1e1a0f; border-color: #37301a; color: #c4bb9a; }
+
+  .footer-bar {
+    border-top: 1px solid #1e1e1e; padding: 9px 0; margin-top: auto;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .footer-bar .hint { font-size: 10px; color: #6f6f6f; }
+
+  /* ---------- quarantine card ---------- */
+  .qcard { border: 1px solid #2a2a2a; border-radius: 6px; background: #0f0f0f; padding: 10px 11px; }
+  .qcard-head { display: flex; align-items: center; gap: 7px; }
+  .qcard-head svg { width: 15px; height: 15px; color: var(--red); }
+  .qcard-name { font-size: 12px; font-weight: 600; }
+  .qmeta { display: grid; grid-template-columns: 74px 1fr; gap: 2px 8px; font-size: 10.5px; margin: 8px 0 9px; }
+  .qmeta dt { color: #757575; }
+  .qmeta dd { color: #c9c9c9; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+  /* ---------- panel strip ---------- */
+  .panelbar {
+    width: 480px; height: 46px; border-radius: 8px; background: #1c1c1f;
+    box-shadow: 0 0 0 1px #2a2a2a; display: flex; align-items: center; gap: 10px;
+    padding: 0 14px; justify-content: flex-end;
+  }
+  .panelbar .app { display: flex; align-items: center; gap: 4px; position: relative; }
+  .panelbar .app svg { width: 22px; height: 22px; }
+  .badge {
+    position: absolute; top: -5px; right: -6px; min-width: 13px; height: 13px;
+    border-radius: 7px; background: #c92a2a; color: #fff; font-size: 8.5px;
+    font-weight: 700; display: flex; align-items: center; justify-content: center;
+    padding: 0 3px; box-shadow: 0 0 0 1.5px #1c1c1f;
+  }
+  .panelbar .divider { width: 1px; height: 22px; background: #34343a; }
+  .panelbar .fake { width: 22px; height: 22px; border-radius: 4px; background: #2b2b30; }
+
+  .states { display: flex; gap: 18px; padding: 4px 2px; }
+  .state { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+  .state .app { position: relative; }
+  .state .app svg { width: 24px; height: 24px; }
+  .state span { font-size: 10px; color: #8b8b8b; }
+
+  /* ---------- notification ---------- */
+  .toast {
+    width: 372px; border-radius: 9px; background: #202020; box-shadow: 0 12px 34px rgba(0,0,0,.6), 0 0 0 1px #333;
+    padding: 13px 14px 12px; position: relative;
+  }
+  .toast-head { display: flex; align-items: center; gap: 7px; font-size: 10.5px; color: #9a9a9a; }
+  .toast-head svg { width: 13px; height: 13px; color: var(--green); }
+  .toast-head .close { margin-left: auto; color: #7d7d7d; font-size: 12px; }
+  .toast-title { font-size: 13px; font-weight: 600; margin-top: 7px; display: flex; align-items: center; gap: 6px; }
+  .toast-title svg { width: 14px; height: 14px; color: var(--red); }
+  .toast-body { font-size: 11.5px; color: #b4b4b4; line-height: 1.45; margin-top: 4px; }
+  .toast-actions { display: flex; gap: 8px; margin-top: 10px; }
+
+  .col { display: flex; flex-direction: column; gap: 14px; }
+  .caption-block { font-size: 11.5px; color: #909090; }
+  .caption-block b { color: #d0d0d0; }
+
+  /* exclusions list */
+  .exrow { display: flex; align-items: center; gap: 7px; padding: 5px 0; border-bottom: 1px solid #151515; }
+  .exrow .path { flex: 1; font-size: 11px; color: #dcdcdc; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-family: "JetBrains Mono", "Noto Sans Mono", monospace; letter-spacing: -.2px; }
+  .exrow .x { color: #6b6b6b; font-size: 11px; }
+  .grouphdr { font-size: 9.5px; text-transform: uppercase; letter-spacing: .7px; color: #6a6a6a; margin: 9px 0 1px; display: flex; align-items: center; gap: 6px; }
+</style>
+<style>body{padding:26px 26px 34px}</style></head>
+<body>
+
+<div class="sheet-title">Microsoft Defender for KDE — Plasma 6 widget</div>
+<div class="sheet-sub">Windows Security dark · 480 × 652 popup · left rail navigation · real data from this machine</div>
+
+<div class="grid">
+
+  <!-- ══════════════ OVERVIEW ══════════════ -->
+  <figure>
+  <div class="frame">
+    <aside class="rail">
+      <div class="brand">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3l7 3v5.5c0 4.6-3 8.2-7 9.5-4-1.3-7-4.9-7-9.5V6l7-3z"/><path d="M9 12l2 2 4-4" stroke-width="1.8"/></svg>
+        <span>Defender</span>
+      </div>
+      <nav>
+        <div class="nav-item active"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 3l7 3v5.5c0 4.6-3 8.2-7 9.5-4-1.3-7-4.9-7-9.5V6l7-3z"/></svg>Overview</div>
+        <div class="nav-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>Activity</div>
+        <div class="nav-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 8h16M4 8v10h16V8M4 8l2-3h12l2 3"/><path d="M12 11v4M10 13h4"/></svg>Quarantine<span class="count">1</span></div>
+        <div class="nav-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="4.5" y="10.5" width="15" height="9" rx="1.6"/><path d="M8 10.5V7.5a4 4 0 018 0v3"/></svg>Exclusions</div>
+        <div class="nav-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M5 7h14M5 12h14M5 17h14"/><circle cx="9" cy="7" r="1.8" fill="#0d0d0d"/><circle cx="15" cy="12" r="1.8" fill="#0d0d0d"/><circle cx="9" cy="17" r="1.8" fill="#0d0d0d"/></svg>Config</div>
+      </nav>
+      <div class="rail-foot"><b>Managed by MDE</b>org 6a95c585<br>tag GROUP=aaa</div>
+    </aside>
+
+    <div class="page">
+      <div class="page-scroll">
+        <div class="h1-row">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 3l7 3v5.5c0 4.6-3 8.2-7 9.5-4-1.3-7-4.9-7-9.5V6l7-3z"/><path d="M9 12l2 2 4-4"/></svg>
+          <h1>Security at a glance</h1>
+        </div>
+        <p class="sub">See what's happening with the security and health of your device, and take any actions needed.</p>
+        <div class="rule"></div>
+
+        <div class="hero">
+          <svg class="hero-shield" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 2.5l7.5 3.2v5.9c0 4.9-3.2 8.8-7.5 10.2-4.3-1.4-7.5-5.3-7.5-10.2V5.7L12 2.5z"/><path d="M8.6 11.8l2.5 2.5 4.4-4.6" stroke-width="2"/></svg>
+          <div>
+            <h2>Your device is protected</h2>
+            <p>Real-time protection is on, security intelligence is current and nothing needs your attention.</p>
+          </div>
+        </div>
+
+        <div class="rule"></div>
+
+        <div class="tiles">
+          <div class="tile">
+            <div class="tile-top">
+              <svg class="ok" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3l7 3v5.5c0 4.6-3 8.2-7 9.5-4-1.3-7-4.9-7-9.5V6l7-3z"/></svg>
+              <span class="label">Real-time protection</span>
+            </div>
+            <div class="tile-state ok"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M4 12.5l5 5 11-11"/></svg>Enabled</div>
+            <div class="tile-detail">fanotify · eBPF events</div>
+          </div>
+
+          <div class="tile">
+            <div class="tile-top">
+              <svg class="ok" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3v12m0 0l-4-4m4 4l4-4"/><path d="M4 17v2a2 2 0 002 2h12a2 2 0 002-2v-2"/></svg>
+              <span class="label">Intelligence</span>
+            </div>
+            <div class="tile-state ok"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M4 12.5l5 5 11-11"/></svg>1.465.39.0</div>
+            <div class="tile-detail">Updated 4 h ago</div>
+          </div>
+
+          <div class="tile">
+            <div class="tile-top">
+              <svg class="ok" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="11" cy="11" r="7"/><path d="M16 16l4.5 4.5"/></svg>
+              <span class="label">Last scan</span>
+            </div>
+            <div class="tile-state ok"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M4 12.5l5 5 11-11"/></svg>Clean</div>
+            <div class="tile-detail">Today 14:44 · quick<br>97 files · 4 s</div>
+          </div>
+
+          <div class="tile">
+            <div class="tile-top">
+              <svg class="warn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 8h16M4 8v10h16V8M4 8l2-3h12l2 3"/></svg>
+              <span class="label">Quarantine</span>
+            </div>
+            <div class="tile-state warn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 7v6M12 16.5v.5"/></svg>1 item</div>
+            <div class="tile-detail">EICAR test file<br>Dec 10, 16:58</div>
+          </div>
+        </div>
+
+        <div class="rule"></div>
+
+        <div class="sect"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M13 3L5 14h6l-1 7 8-11h-6l1-7z"/></svg>Quick actions</div>
+        <div class="btn-row">
+          <div class="btn primary"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M16 16l4.5 4.5"/></svg>Quick scan</div>
+          <div class="btn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 4v11m0 0l-4-4m4 4l4-4"/><path d="M5 19h14"/></svg>Check for updates</div>
+          <div class="btn ghost">Full scan</div>
+        </div>
+
+        <div class="rule"></div>
+
+        <div class="sect"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>Recent activity<span class="link">View all →</span></div>
+        <div class="row">
+          <svg class="bad" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3l9 16H3L12 3z"/><path d="M12 9v4M12 16.5v.5"/></svg>
+          <div class="row-main"><div class="row-title"><b>Threat quarantined</b> — Virus:DOS/EICAR_Test_File</div><div class="row-detail">/home/koen/tmp/eicar.txt</div></div>
+          <div class="row-time">Dec 10</div>
+        </div>
+        <div class="row">
+          <svg class="ok" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="11" cy="11" r="7"/><path d="M16 16l4.5 4.5"/></svg>
+          <div class="row-main"><div class="row-title">Quick scan completed — no threats</div><div class="row-detail">97 files in 4 s</div></div>
+          <div class="row-time">Today</div>
+        </div>
+        <div class="row">
+          <svg class="ok" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3v12m0 0l-4-4m4 4l4-4"/><path d="M4 17v2a2 2 0 002 2h12a2 2 0 002-2v-2"/></svg>
+          <div class="row-main"><div class="row-title">Security intelligence updated</div><div class="row-detail">1.465.38.0 → 1.465.39.0</div></div>
+          <div class="row-time">Today</div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <figcaption><b>1 · Overview</b> — status hero, four state tiles, quick actions, last three events</figcaption>
+  </figure>
+
+  <!-- ══════════════ ACTIVITY ══════════════ -->
+  <figure>
+  <div class="frame">
+    <aside class="rail">
+      <div class="brand">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3l7 3v5.5c0 4.6-3 8.2-7 9.5-4-1.3-7-4.9-7-9.5V6l7-3z"/><path d="M9 12l2 2 4-4" stroke-width="1.8"/></svg>
+        <span>Defender</span>
+      </div>
+      <nav>
+        <div class="nav-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 3l7 3v5.5c0 4.6-3 8.2-7 9.5-4-1.3-7-4.9-7-9.5V6l7-3z"/></svg>Overview</div>
+        <div class="nav-item active"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>Activity</div>
+        <div class="nav-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 8h16M4 8v10h16V8M4 8l2-3h12l2 3"/><path d="M12 11v4M10 13h4"/></svg>Quarantine<span class="count">1</span></div>
+        <div class="nav-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="4.5" y="10.5" width="15" height="9" rx="1.6"/><path d="M8 10.5V7.5a4 4 0 018 0v3"/></svg>Exclusions</div>
+        <div class="nav-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M5 7h14M5 12h14M5 17h14"/><circle cx="9" cy="7" r="1.8" fill="#0d0d0d"/><circle cx="15" cy="12" r="1.8" fill="#0d0d0d"/><circle cx="9" cy="17" r="1.8" fill="#0d0d0d"/></svg>Config</div>
+      </nav>
+      <div class="rail-foot"><b>Managed by MDE</b>org 6a95c585<br>tag GROUP=aaa</div>
+    </aside>
+
+    <div class="page">
+      <div class="page-scroll">
+        <div class="h1-row">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>
+          <h1>Protection history</h1>
+        </div>
+        <p class="sub">Everything Defender did on this device, plus the changes you made here.</p>
+
+        <div class="search">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M16 16l4.5 4.5"/></svg>
+          Search paths, threats, settings…
+        </div>
+
+        <div class="filters">
+          <div class="filter on">All</div>
+          <div class="filter">Threats</div>
+          <div class="filter">Scans</div>
+          <div class="filter">Updates</div>
+          <div class="filter">Settings</div>
+          <div class="filter">7 days ▾</div>
+        </div>
+
+        <div class="daylabel">Today</div>
+        <div class="row">
+          <svg class="ok" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="11" cy="11" r="7"/><path d="M16 16l4.5 4.5"/></svg>
+          <div class="row-main"><div class="row-title">Quick scan completed — no threats</div><div class="row-detail">97 files · 4 s · on-demand</div></div>
+          <div class="row-time">14:44</div>
+        </div>
+        <div class="row">
+          <svg class="ok" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3v12m0 0l-4-4m4 4l4-4"/><path d="M4 17v2a2 2 0 002 2h12a2 2 0 002-2v-2"/></svg>
+          <div class="row-main"><div class="row-title">Security intelligence updated</div><div class="row-detail">1.465.38.0 → 1.465.39.0</div></div>
+          <div class="row-time">11:20</div>
+        </div>
+
+        <div class="daylabel">Yesterday</div>
+        <div class="row">
+          <svg class="bad" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3l9 16H3L12 3z"/><path d="M12 9v4M12 16.5v.5"/></svg>
+          <div class="row-main"><div class="row-title"><b>Threat quarantined</b> — Virus:DOS/EICAR_Test_File</div><div class="row-detail">/home/koen/tmp/eicar.txt · detected by real-time protection</div></div>
+          <div class="row-time">16:58</div>
+        </div>
+        <div class="row">
+          <svg class="warn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 7h14M5 12h14M5 17h14"/><circle cx="9" cy="7" r="1.8" fill="#000"/></svg>
+          <div class="row-main"><div class="row-title">Exclusion added — global scope</div><div class="row-detail">/home/koen/.m2 · by you, via widget</div></div>
+          <div class="row-time">09:12</div>
+        </div>
+
+        <div class="daylabel">Dec 10</div>
+        <div class="row">
+          <svg class="warn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3l7 3v5.5c0 4.6-3 8.2-7 9.5-4-1.3-7-4.9-7-9.5V6l7-3z"/></svg>
+          <div class="row-main"><div class="row-title">Real-time protection turned off, then on</div><div class="row-detail">Was off for 4 minutes · changed locally</div></div>
+          <div class="row-time">12:31</div>
+        </div>
+        <div class="row">
+          <svg class="ok" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="11" cy="11" r="7"/><path d="M16 16l4.5 4.5"/></svg>
+          <div class="row-main"><div class="row-title">Full scan completed — no threats</div><div class="row-detail">1 204 318 files · 38 m · scheduled</div></div>
+          <div class="row-time">03:00</div>
+        </div>
+      </div>
+      <div class="footer-bar">
+        <span class="hint">History kept 90 days on this device · 128 events</span>
+        <div style="margin-left:auto" class="btn sm ghost">Export…</div>
+      </div>
+    </div>
+  </div>
+  <figcaption><b>2 · Activity</b> — scrollable timeline, search, type + range filters, grouped by day</figcaption>
+  </figure>
+
+  <!-- ══════════════ QUARANTINE ══════════════ -->
+  <figure>
+  <div class="frame">
+    <aside class="rail">
+      <div class="brand">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3l7 3v5.5c0 4.6-3 8.2-7 9.5-4-1.3-7-4.9-7-9.5V6l7-3z"/><path d="M9 12l2 2 4-4" stroke-width="1.8"/></svg>
+        <span>Defender</span>
+      </div>
+      <nav>
+        <div class="nav-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 3l7 3v5.5c0 4.6-3 8.2-7 9.5-4-1.3-7-4.9-7-9.5V6l7-3z"/></svg>Overview</div>
+        <div class="nav-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>Activity</div>
+        <div class="nav-item active"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 8h16M4 8v10h16V8M4 8l2-3h12l2 3"/><path d="M12 11v4M10 13h4"/></svg>Quarantine<span class="count">1</span></div>
+        <div class="nav-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="4.5" y="10.5" width="15" height="9" rx="1.6"/><path d="M8 10.5V7.5a4 4 0 018 0v3"/></svg>Exclusions</div>
+        <div class="nav-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M5 7h14M5 12h14M5 17h14"/><circle cx="9" cy="7" r="1.8" fill="#0d0d0d"/><circle cx="15" cy="12" r="1.8" fill="#0d0d0d"/><circle cx="9" cy="17" r="1.8" fill="#0d0d0d"/></svg>Config</div>
+      </nav>
+      <div class="rail-foot"><b>Managed by MDE</b>org 6a95c585<br>tag GROUP=aaa</div>
+    </aside>
+
+    <div class="page">
+      <div class="page-scroll">
+        <div class="h1-row">
+          <svg style="color:var(--amber)" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 8h16M4 8v10h16V8M4 8l2-3h12l2 3"/><path d="M12 11v4M10 13h4"/></svg>
+          <h1>Quarantine</h1>
+        </div>
+        <p class="sub">1 item is locked away and cannot run. Restore only if you trust the file.</p>
+        <div class="rule"></div>
+
+        <div class="qcard">
+          <div class="qcard-head">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3l9 16H3L12 3z"/><path d="M12 9v4M12 16.5v.5"/></svg>
+            <span class="qcard-name">Virus:DOS/EICAR_Test_File</span>
+            <span class="chip red" style="margin-left:auto">quarantined</span>
+          </div>
+          <dl class="qmeta">
+            <dt>Detected</dt><dd>Dec 10, 16:58 · real-time</dd>
+            <dt>Type</dt><dd>virus · severity high</dd>
+            <dt>Original path</dt><dd>/home/koen/tmp/eicar.txt</dd>
+            <dt>Threat id</dt><dd>260e741d-4e41…</dd>
+          </dl>
+          <div class="btn-row">
+            <div class="btn danger"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 7h14M9 7V5h6v2M7 7l1 13h8l1-13"/></svg>Delete</div>
+            <div class="btn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M17 9a4 4 0 010 6"/></svg>Restore…</div>
+            <div class="btn ghost">Allow</div>
+          </div>
+        </div>
+
+        <div class="notice" style="margin-top:10px">
+          <svg style="color:var(--amber)" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4.5" y="10.5" width="15" height="9" rx="1.6"/><path d="M8 10.5V7.5a4 4 0 018 0v3"/></svg>
+          <div><b>Needs administrator rights.</b> Delete, Restore and Allow unlock with your password once, then stay unlocked for a few minutes.</div>
+        </div>
+
+        <div class="rule"></div>
+        <div class="sect">Allowed threats<span class="link">Manage</span></div>
+        <div class="row">
+          <svg style="color:#8a8a8a" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3l7 3v5.5c0 4.6-3 8.2-7 9.5-4-1.3-7-4.9-7-9.5V6l7-3z"/></svg>
+          <div class="row-main"><div class="row-title">None allowed</div><div class="row-detail">Allowed threats are still detected but never acted on</div></div>
+        </div>
+
+        <div class="rule"></div>
+        <div class="sect">Quarantine folder</div>
+        <div class="row">
+          <svg style="color:#8a8a8a" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 7h6l2 2h10v10H3V7z"/></svg>
+          <div class="row-main"><div class="row-title" style="font-family:monospace;font-size:10.5px">/var/opt/microsoft/mdatp/quarantine</div><div class="row-detail">Managed by Defender — never edit by hand</div></div>
+        </div>
+      </div>
+      <div class="footer-bar">
+        <span class="hint">Empty list is a good sign, not a missing feature</span>
+      </div>
+    </div>
+  </div>
+  <figcaption><b>3 · Quarantine</b> — item card with real fields, gated actions, allowed-threats list</figcaption>
+  </figure>
+
+  <!-- ══════════════ EXCLUSIONS ══════════════ -->
+  <figure>
+  <div class="frame">
+    <aside class="rail">
+      <div class="brand">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3l7 3v5.5c0 4.6-3 8.2-7 9.5-4-1.3-7-4.9-7-9.5V6l7-3z"/><path d="M9 12l2 2 4-4" stroke-width="1.8"/></svg>
+        <span>Defender</span>
+      </div>
+      <nav>
+        <div class="nav-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 3l7 3v5.5c0 4.6-3 8.2-7 9.5-4-1.3-7-4.9-7-9.5V6l7-3z"/></svg>Overview</div>
+        <div class="nav-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>Activity</div>
+        <div class="nav-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 8h16M4 8v10h16V8M4 8l2-3h12l2 3"/><path d="M12 11v4M10 13h4"/></svg>Quarantine<span class="count">1</span></div>
+        <div class="nav-item active"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="4.5" y="10.5" width="15" height="9" rx="1.6"/><path d="M8 10.5V7.5a4 4 0 018 0v3"/></svg>Exclusions</div>
+        <div class="nav-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M5 7h14M5 12h14M5 17h14"/><circle cx="9" cy="7" r="1.8" fill="#0d0d0d"/><circle cx="15" cy="12" r="1.8" fill="#0d0d0d"/><circle cx="9" cy="17" r="1.8" fill="#0d0d0d"/></svg>Config</div>
+      </nav>
+      <div class="rail-foot"><b>Managed by MDE</b>org 6a95c585<br>tag GROUP=aaa</div>
+    </aside>
+
+    <div class="page">
+      <div class="page-scroll">
+        <div class="h1-row">
+          <svg style="color:var(--link)" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="4.5" y="10.5" width="15" height="9" rx="1.6"/><path d="M8 10.5V7.5a4 4 0 018 0v3"/></svg>
+          <h1>Exclusions</h1>
+          <span class="chip gray" style="margin-left:6px">74</span>
+        </div>
+        <p class="sub">Paths Defender never scans. Excluding a folder removes it from antivirus, behaviour monitoring and EDR.</p>
+
+        <div class="notice warnbox" style="margin-top:9px">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3l9 16H3L12 3z"/><path d="M12 9v4M12 16.5v.5"/></svg>
+          <div>Merge policy <b>merge</b> — no <code style="font-size:10px">mdatp_managed.json</code> on this device, so every exclusion here is local and yours. Managed entries, when they appear, are read-only.</div>
+        </div>
+
+        <div class="search">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M16 16l4.5 4.5"/></svg>
+          Filter 74 exclusions…
+        </div>
+
+        <div class="filters">
+          <div class="filter on">Folders 71</div>
+          <div class="filter">Files 0</div>
+          <div class="filter">Processes 0</div>
+          <div class="filter">Extensions 1</div>
+          <div class="filter">Managed 0</div>
+        </div>
+
+        <div class="grouphdr">Root filesystem</div>
+        <div class="exrow"><span class="path">/usr</span><span class="chip gray">global</span><span class="chip blue">yours</span><span class="x">✕</span></div>
+        <div class="exrow"><span class="path">/var</span><span class="chip gray">global</span><span class="chip blue">yours</span><span class="x">✕</span></div>
+        <div class="exrow"><span class="path">/opt</span><span class="chip gray">global</span><span class="chip blue">yours</span><span class="x">✕</span></div>
+        <div class="exrow"><span class="path">/mnt</span><span class="chip gray">global</span><span class="chip blue">yours</span><span class="x">✕</span></div>
+
+        <div class="grouphdr">Home directories</div>
+        <div class="exrow"><span class="path">/home/koen/.m2</span><span class="chip gray">global</span><span class="chip blue">yours</span><span class="x">✕</span></div>
+        <div class="exrow"><span class="path">/home/koen/docker-data</span><span class="chip gray">global</span><span class="chip blue">yours</span><span class="x">✕</span></div>
+        <div class="exrow"><span class="path">/home/koen/projects</span><span class="chip gray">global</span><span class="chip blue">yours</span><span class="x">✕</span></div>
+        <div class="exrow"><span class="path">/home/linuxbrew/.linuxbrew</span><span class="chip gray">global</span><span class="chip blue">yours</span><span class="x">✕</span></div>
+        <div class="exrow"><span class="path">/home/koen/.var</span><span class="chip gray">global</span><span class="chip blue">yours</span><span class="x">✕</span></div>
+
+        <div class="grouphdr">Extensions</div>
+        <div class="exrow"><span class="path">*.hprof</span><span class="chip gray">epp</span><span class="chip blue">yours</span><span class="x">✕</span></div>
+      </div>
+      <div class="footer-bar">
+        <div class="btn primary sm"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 5v14M5 12h14"/></svg>Add exclusion</div>
+        <div class="btn sm ghost">Pick folder…</div>
+        <span class="hint" style="margin-left:auto">71 of 74 shown</span>
+      </div>
+    </div>
+  </div>
+  <figcaption><b>4 · Exclusions</b> — searchable, grouped, scope + origin chips, managed rows lock</figcaption>
+  </figure>
+
+  <!-- ══════════════ CONFIG ══════════════ -->
+  <figure>
+  <div class="frame">
+    <aside class="rail">
+      <div class="brand">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3l7 3v5.5c0 4.6-3 8.2-7 9.5-4-1.3-7-4.9-7-9.5V6l7-3z"/><path d="M9 12l2 2 4-4" stroke-width="1.8"/></svg>
+        <span>Defender</span>
+      </div>
+      <nav>
+        <div class="nav-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 3l7 3v5.5c0 4.6-3 8.2-7 9.5-4-1.3-7-4.9-7-9.5V6l7-3z"/></svg>Overview</div>
+        <div class="nav-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>Activity</div>
+        <div class="nav-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 8h16M4 8v10h16V8M4 8l2-3h12l2 3"/><path d="M12 11v4M10 13h4"/></svg>Quarantine<span class="count">1</span></div>
+        <div class="nav-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="4.5" y="10.5" width="15" height="9" rx="1.6"/><path d="M8 10.5V7.5a4 4 0 018 0v3"/></svg>Exclusions</div>
+        <div class="nav-item active"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M5 7h14M5 12h14M5 17h14"/><circle cx="9" cy="7" r="1.8" fill="#0d0d0d"/><circle cx="15" cy="12" r="1.8" fill="#0d0d0d"/><circle cx="9" cy="17" r="1.8" fill="#0d0d0d"/></svg>Config</div>
+      </nav>
+      <div class="rail-foot"><b>Managed by MDE</b>org 6a95c585<br>tag GROUP=aaa</div>
+    </aside>
+
+    <div class="page">
+      <div class="page-scroll">
+        <div class="h1-row">
+          <svg style="color:#cfcfcf" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M5 7h14M5 12h14M5 17h14"/><circle cx="9" cy="7" r="1.8" fill="#000"/><circle cx="15" cy="12" r="1.8" fill="#000"/><circle cx="9" cy="17" r="1.8" fill="#000"/></svg>
+          <h1>Configuration</h1>
+        </div>
+        <p class="sub">Effective values, and who set them. Managed values come from the portal; local ones from this machine.</p>
+
+        <div class="filters" style="margin-top:8px">
+          <div class="filter on">All</div>
+          <div class="filter">Protection</div>
+          <div class="filter">Cloud</div>
+          <div class="filter">EDR</div>
+          <div class="filter">Device</div>
+        </div>
+
+        <div class="search">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M16 16l4.5 4.5"/></svg>
+          Find a setting…
+        </div>
+
+        <div class="thead" style="margin-top:8px"><div>Setting</div><div>Value</div><div>Origin</div></div>
+
+        <div class="trow"><div class="key">Real-time protection</div><div class="val ok" style="font-size:10.5px">enabled</div><div class="src"><span class="chip gray">local</span></div></div>
+        <div class="trow"><div class="key">Enforcement level</div><div class="val">real_time</div><div class="src"><span class="chip gray">local</span></div></div>
+        <div class="trow"><div class="key">Passive mode</div><div class="val">off</div><div class="src"><span class="chip gray">local</span></div></div>
+        <div class="trow"><div class="key">Behaviour monitoring</div><div class="val" style="color:#8f8f8f">disabled</div><div class="src"><span class="chip gray">local</span></div></div>
+        <div class="trow"><div class="key">Cloud protection</div><div class="val ok" style="font-size:10.5px">enabled</div><div class="src"><span class="chip gray">local</span></div></div>
+        <div class="trow"><div class="key">Sample submission</div><div class="val">safe</div><div class="src"><span class="chip gray">local</span></div></div>
+        <div class="trow"><div class="key">Network protection</div><div class="val" style="color:#8f8f8f">stopped</div><div class="src"><span class="chip gray">local</span></div></div>
+        <div class="trow"><div class="key">Tamper protection</div><div class="val" style="color:#8f8f8f">disabled</div><div class="src"><span class="chip gray">local</span></div></div>
+
+        <div class="grouphdr">Managed by your organisation</div>
+        <div class="trow"><div class="key">Managed by</div><div class="val">MDE</div><div class="src"><span class="chip gray lock">portal</span></div></div>
+        <div class="trow"><div class="key">Device tag</div><div class="val">GROUP = aaa</div><div class="src"><span class="chip gray lock">portal</span></div></div>
+        <div class="trow"><div class="key">Organization id</div><div class="val">6a95c585…</div><div class="src"><span class="chip gray lock">portal</span></div></div>
+        <div class="trow"><div class="key">Exclusion merge policy</div><div class="val">merge (default)</div><div class="src"><span class="chip gray">default</span></div></div>
+
+        <div class="grouphdr">Device</div>
+        <div class="trow"><div class="key">Agent</div><div class="val">101.26102.0001</div><div class="src"><span class="chip gray">—</span></div></div>
+        <div class="trow"><div class="key">Engine</div><div class="val">1.1.26100.2001</div><div class="src"><span class="chip gray">—</span></div></div>
+        <div class="trow"><div class="key">Machine id</div><div class="val">8d6a9abd…</div><div class="src"><span class="chip gray">—</span></div></div>
+      </div>
+      <div class="footer-bar">
+        <div class="btn sm"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4v6h6"/><path d="M20 20v-6h-6"/><path d="M20 9A8 8 0 006 5.3M4 15a8 8 0 0014 3.7"/></svg>Refresh</div>
+        <span class="hint" style="margin-left:auto">Changed values need your password</span>
+      </div>
+    </div>
+  </div>
+  <figcaption><b>5 · Configuration</b> — every setting with value and origin; portal-set rows are locked</figcaption>
+  </figure>
+
+  <!-- ══════════════ PANEL + NOTIFICATION ══════════════ -->
+  <figure>
+    <div class="col">
+      <div>
+        <div class="caption-block" style="margin-bottom:8px"><b>Panel (compact) — shield + badge</b></div>
+        <div class="panelbar">
+          <div class="fake"></div><div class="fake"></div><div class="fake"></div>
+          <div class="divider"></div>
+          <div class="app">
+            <svg style="color:var(--green)" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 2.5l7.5 3.2v5.9c0 4.9-3.2 8.8-7.5 10.2-4.3-1.4-7.5-5.3-7.5-10.2V5.7L12 2.5z"/><path d="M8.6 11.8l2.5 2.5 4.4-4.6" stroke-width="2"/></svg>
+            <span class="badge">1</span>
+          </div>
+          <div class="divider"></div>
+          <div class="fake"></div><div class="fake"></div>
+        </div>
+      </div>
+
+      <div>
+        <div class="caption-block" style="margin-bottom:8px"><b>Icon states</b></div>
+        <div class="states">
+          <div class="state">
+            <div class="app">
+              <svg style="color:var(--green)" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 2.5l7.5 3.2v5.9c0 4.9-3.2 8.8-7.5 10.2-4.3-1.4-7.5-5.3-7.5-10.2V5.7L12 2.5z"/><path d="M8.6 11.8l2.5 2.5 4.4-4.6" stroke-width="2"/></svg>
+            </div>
+            <span>Protected</span>
+          </div>
+          <div class="state">
+            <div class="app">
+              <svg style="color:var(--amber)" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 2.5l7.5 3.2v5.9c0 4.9-3.2 8.8-7.5 10.2-4.3-1.4-7.5-5.3-7.5-10.2V5.7L12 2.5z"/><path d="M12 8.5v4.5M12 16v.6" stroke-width="2"/></svg>
+            </div>
+            <span>Attention</span>
+          </div>
+          <div class="state">
+            <div class="app">
+              <svg style="color:var(--red)" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 2.5l7.5 3.2v5.9c0 4.9-3.2 8.8-7.5 10.2-4.3-1.4-7.5-5.3-7.5-10.2V5.7L12 2.5z"/><path d="M9 9l6 6M15 9l-6 6" stroke-width="2"/></svg>
+              <span class="badge">3</span>
+            </div>
+            <span>Threats</span>
+          </div>
+          <div class="state">
+            <div class="app">
+              <svg style="color:#7d7d7d" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 2.5l7.5 3.2v5.9c0 4.9-3.2 8.8-7.5 10.2-4.3-1.4-7.5-5.3-7.5-10.2V5.7L12 2.5z"/><path d="M8 12h8" stroke-width="2"/></svg>
+            </div>
+            <span>Stopped</span>
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <div class="caption-block" style="margin-bottom:8px"><b>Notification when something is quarantined</b></div>
+        <div class="toast">
+          <div class="toast-head">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3l7 3v5.5c0 4.6-3 8.2-7 9.5-4-1.3-7-4.9-7-9.5V6l7-3z"/><path d="M9 12l2 2 4-4" stroke-width="1.8"/></svg>
+            Microsoft Defender · now
+            <span class="close">✕</span>
+          </div>
+          <div class="toast-title">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l9 16H3L12 3z"/><path d="M12 9v4M12 16.5v.5"/></svg>
+            Threat quarantined
+          </div>
+          <div class="toast-body">Virus:DOS/EICAR_Test_File was detected in <b style="color:#d8d8d8">/home/koen/tmp/eicar.txt</b> and moved to quarantine. It cannot run.</div>
+          <div class="toast-actions">
+            <div class="btn sm">Review</div>
+            <div class="btn sm ghost">Dismiss</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="caption-block" style="line-height:1.5;max-width:440px">
+        Notifications fire on: new detection, new quarantine item, real-time protection off,
+        security intelligence older than 3 days. Clicking opens the widget on the matching page
+        with the item selected.
+      </div>
+    </div>
+  </figure>
+
+</div>
+</body>
+</html>

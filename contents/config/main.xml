@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<kcfg xmlns="http://www.kde.org/standards/kcfg/1.0"
+      xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+      xsi:schemaLocation="http://www.kde.org/standards/kcfg/1.0
+      http://www.kde.org/standards/kcfg/1.0/kcfg.xsd">
+    <kcfgfile name=""/>
+    <group name="General">
+        <entry name="refreshInterval" type="Int">
+            <default>30</default>
+        </entry>
+        <entry name="historyDays" type="Int">
+            <default>90</default>
+        </entry>
+        <entry name="notifyThreat" type="Bool">
+            <default>true</default>
+        </entry>
+        <entry name="notifyProtection" type="Bool">
+            <default>true</default>
+        </entry>
+        <entry name="notifyDefinitions" type="Bool">
+            <default>true</default>
+        </entry>
+        <entry name="showBadge" type="Bool">
+            <default>true</default>
+        </entry>
+        <entry name="defaultScope" type="String">
+            <default>epp</default>
+        </entry>
+        <entry name="lastPage" type="String">
+            <default>overview</default>
+        </entry>
+        <entry name="lastRtpState" type="Bool">
+            <default>true</default>
+        </entry>
+        <entry name="historyReady" type="Bool">
+            <default>false</default>
+        </entry>
+    </group>
+</kcfg>

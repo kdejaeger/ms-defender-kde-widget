@@ -1,0 +1,18 @@
+{
+    "KPackageStructure": "Plasma/Applet",
+    "KPlugin": {
+        "Authors": [
+            {
+                "Name": "Koen Jaeger"
+            }
+        ],
+        "Category": "System Information",
+        "Description": "Microsoft Defender for Endpoint status, threats, exclusions and configuration",
+        "Icon": "security-high",
+        "Id": "com.kdejaeger.msdefender",
+        "License": "MIT",
+        "Name": "Microsoft Defender",
+        "Version": "1.0"
+    },
+    "X-Plasma-API-Minimum-Version": "6.0"
+}

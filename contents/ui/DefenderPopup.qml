@@ -1,0 +1,230 @@
+import QtQuick
+import QtQuick.Layouts
+import QtQuick.Controls as QQC2
+import org.kde.kirigami as Kirigami
+
+Item {
+    id: popup
+
+    property QtObject app
+    property QtObject t
+
+    implicitWidth: 480
+    implicitHeight: 700
+
+    Rectangle {
+        anchors.fill: parent
+        color: popup.t.bg
+    }
+
+    RowLayout {
+        anchors.fill: parent
+        spacing: 0
+
+        // ── rail ─────────────────────────────────────────────────────────
+        Rectangle {
+            Layout.fillHeight: true
+            Layout.preferredWidth: 148
+            Layout.minimumWidth: 148
+            Layout.maximumWidth: 148
+            color: popup.t.rail
+
+            Rectangle {
+                width: 1
+                height: parent.height
+                anchors.right: parent.right
+                color: "#1c1c1c"
+            }
+
+            Column {
+                id: rail
+                anchors.left: parent.left
+                anchors.right: parent.right
+                anchors.top: parent.top
+                anchors.leftMargin: 15
+                anchors.rightMargin: 8
+                anchors.topMargin: 13
+                spacing: 2
+
+                Row {
+                    spacing: 7
+                    leftPadding: 6
+                    bottomPadding: 12
+
+                    Image {
+                        source: Qt.resolvedUrl("icons/shield-ok.svg")
+                        sourceSize.width: 34
+                        sourceSize.height: 34
+                        width: 17
+                        height: 17
+                        anchors.verticalCenter: parent.verticalCenter
+                    }
+
+                    Text {
+                        text: i18n("Defender")
+                        color: popup.t.text
+                        font.pixelSize: 13
+                        font.weight: Font.DemiBold
+                        anchors.verticalCenter: parent.verticalCenter
+                    }
+                }
+
+                NavItem {
+                    width: rail.width - 6
+                    t: popup.t
+                    label: i18n("Overview")
+                    icon: "security-high"
+                    active: popup.app.currentPage === "overview"
+                    onClicked: popup.app.setPage("overview")
+                }
+
+                NavItem {
+                    width: rail.width - 6
+                    t: popup.t
+                    label: i18n("Activity")
+                    icon: "view-history"
+                    active: popup.app.currentPage === "activity"
+                    onClicked: popup.app.setPage("activity")
+                }
+
+                NavItem {
+                    width: rail.width - 6
+                    t: popup.t
+                    label: i18n("Quarantine")
+                    icon: "package-x-generic"
+                    active: popup.app.currentPage === "quarantine"
+                    count: popup.app.quarantineCount
+                    onClicked: popup.app.setPage("quarantine")
+                }
+
+                NavItem {
+                    width: rail.width - 6
+                    t: popup.t
+                    label: i18n("Exclusions")
+                    icon: "object-locked"
+                    active: popup.app.currentPage === "exclusions"
+                    onClicked: popup.app.setPage("exclusions")
+                }
+
+                NavItem {
+                    width: rail.width - 6
+                    t: popup.t
+                    label: i18n("Config")
+                    icon: "configure"
+                    active: popup.app.currentPage === "config"
+                    onClicked: popup.app.setPage("config")
+                }
+            }
+
+            Column {
+                anchors.left: parent.left
+                anchors.right: parent.right
+                anchors.bottom: parent.bottom
+                anchors.leftMargin: 15
+                anchors.rightMargin: 10
+                anchors.bottomMargin: 10
+                spacing: 2
+
+                Text {
+                    width: parent.width
+                    text: popup.app.managedBy !== "" ? i18n("Managed by %1", popup.app.managedBy)
+                                                     : i18n("Not onboarded")
+                    color: "#9c9c9c"
+                    font.pixelSize: 11
+                    font.weight: Font.DemiBold
+                    elide: Text.ElideRight
+                }
+
+                Text {
+                    width: parent.width
+                    visible: popup.app.orgId !== ""
+                    text: popup.app.orgId.substring(0, 8)
+                    color: "#6d6d6d"
+                    font.pixelSize: 11
+                    font.family: "monospace"
+                }
+
+                Text {
+                    width: parent.width
+                    visible: popup.app.serviceState !== "" && popup.app.serviceState !== "active"
+                    text: i18n("Service: %1", popup.app.serviceState)
+                    color: popup.t.amber
+                    font.pixelSize: 11
+                    elide: Text.ElideRight
+                }
+            }
+        }
+
+        // ── pages ────────────────────────────────────────────────────────
+        StackLayout {
+            // Without an explicit preferred width the layout takes the widest
+            // page's implicit width and pushes itself past the popup.
+            Layout.fillWidth: true
+            Layout.fillHeight: true
+            Layout.preferredWidth: 1
+            Layout.minimumWidth: 0
+            currentIndex: {
+                switch (popup.app.currentPage) {
+                case "activity": return 1
+                case "quarantine": return 2
+                case "exclusions": return 3
+                case "config": return 4
+                default: return 0
+                }
+            }
+
+            Item {
+                Layout.fillWidth: true
+                Layout.fillHeight: true
+                OverviewPage { anchors.fill: parent; app: popup.app; t: popup.t }
+            }
+            Item {
+                Layout.fillWidth: true
+                Layout.fillHeight: true
+                ActivityPage { anchors.fill: parent; app: popup.app; t: popup.t }
+            }
+            Item {
+                Layout.fillWidth: true
+                Layout.fillHeight: true
+                QuarantinePage { anchors.fill: parent; app: popup.app; t: popup.t }
+            }
+            Item {
+                Layout.fillWidth: true
+                Layout.fillHeight: true
+                ExclusionsPage { anchors.fill: parent; app: popup.app; t: popup.t }
+            }
+            Item {
+                Layout.fillWidth: true
+                Layout.fillHeight: true
+                ConfigPage { anchors.fill: parent; app: popup.app; t: popup.t }
+            }
+        }
+    }
+
+    // ── toast ────────────────────────────────────────────────────────────
+    Rectangle {
+        id: toast
+        visible: popup.app.toast !== ""
+        anchors.horizontalCenter: parent.horizontalCenter
+        anchors.bottom: parent.bottom
+        anchors.bottomMargin: 16
+        width: Math.min(parent.width - 60, toastText.implicitWidth + 24)
+        height: toastText.implicitHeight + 16
+        radius: 5
+        color: "#202020"
+        border.width: 1
+        border.color: "#3a3a3a"
+        z: 10
+
+        Text {
+            id: toastText
+            anchors.centerIn: parent
+            width: toast.width - 24
+            text: popup.app.toast
+            color: popup.t.text
+            font.pixelSize: 12
+            wrapMode: Text.Wrap
+            horizontalAlignment: Text.AlignHCenter
+        }
+    }
+}

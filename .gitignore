@@ -1,0 +1,9 @@
+# scratch
+tmp/
+*.qmlc
+*.jsc
+
+# editor
+.idea/
+.vscode/
+*.iml
